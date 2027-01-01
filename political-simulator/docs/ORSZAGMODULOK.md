@@ -604,7 +604,7 @@ Félelnöki köztársaság. A szabályok állapota: 2026-12-28.
 
 | Terület | A játékban |
 |---|---|
-| Alsóház | Képviselőház, 312 hely (a Factbook szerint 331; a játék a korábban betöltött választási eredmény létszámával számol), 4 év; Megyei listás, arányos választás; a küszöb 5 százalék. A létszámban a nemzeti kisebbségek képviselői is benne vannak. |
+| Alsóház | Képviselőház, 331 hely, 4 év; Megyei listás, arányos választás; a küszöb 5 százalék. A létszámban a nemzeti kisebbségek képviselői is benne vannak. |
 | Második kamara | Szenátus, 136 hely, választott; 136 hely megyei listás, arányos választással; a Képviselőházzal egy napon, azonos megbízatásra. |
 | Választási naptár | Négyéves megbízatás; a választást a megbízatás lejártától vagy a feloszlatástól számított három hónapon belül kell megtartani. A két házat egy napon választják, vasárnap. Előrehozott választás: csak kormányalakítási vagy bizalmi válság után (60–90 nappal a kiírás után). Hétnap: vasárnap. |
 | A kezdőnap (2027. január 1.) utáni első választás | 2028-11-26, vasárnap (az előző, dokumentált: 2024-12-01) |

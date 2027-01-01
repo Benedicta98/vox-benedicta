@@ -88,7 +88,7 @@ test('a kormányzati leállás a napjai arányában hat, akkor is, ha két havi 
 
 test('költségvetési irányvonal: a hatályos szabályozás és az új elnök pártjának programja éri el a világmodellt, nem csak véletlen', () => {
   const base = deep('p1'); go(base, '2027-06-02'); const stance = (p: string): number => { const w = copy(base); w.us!.x!.voters!.hold = { p, d: w.day }; w.us!.fed.pres.p = p; run('month', w); return w.countries.USA.policyStance.fiscal; };
-  assert.notEqual(stance('USA-0'), stance('USA-1')); const w = copy(base), f0 = w.countries.USA.policyStance.fiscal; isolate(['link', 'check']); w.us!.fed.pol[0] -= 0.05; run('month', w); const up = w.countries.USA.policyStance.fiscal - f0; assert.ok(up > 0.4 && up < 0.5, `magasabb adó, kisebb hiány: ${up}`);
+  assert.notEqual(stance('USA-0'), stance('USA-1')); const w = copy(base); w.countries.USA.policyStance.fiscal = 0; /* semleges kiindulás: a mutató −1 és 1 közé szorított, a kezdőérték közelében a változás csonkulna */ const f0 = w.countries.USA.policyStance.fiscal; isolate(['link', 'check']); w.us!.fed.pol[0] -= 0.05; run('month', w); const up = w.countries.USA.policyStance.fiscal - f0; assert.ok(up > 0.4 && up < 0.5, `magasabb adó, kisebb hiány: ${up}`);
   run('month', w); assert.ok(Math.abs(w.countries.USA.policyStance.fiscal - f0 - up) < 1e-9, 'ugyanaz a változás egyszer számít');
 });
 

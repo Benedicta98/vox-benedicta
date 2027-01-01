@@ -16,7 +16,7 @@ test('országmodulok: az első hullám húsz országa létezik, a besorolás az 
   for (const r of SOVEREIGN) {
     const m = moduleStatus(r.id, '2027-01-01'); assert.equal(m.grade, gradeOf(r.id)); assert.equal(m.ok + m.part + m.none, m.items.length); assert.ok(m.items.every((x) => x.text.length > 20 && !/undefined|NaN/.test(x.text)), r.id);
     if (r.id !== 'HUN') { const mod = !!MODULES[r.id]; assert.notEqual(m.grade, 'detailed'); assert.ok(m.none >= (mod ? 3 : 4), `${r.id}: a hiányzó területek jelölve vannak`); assert.ok(GRADE_HU[m.grade].includes('hiányos')); for (const k of ['history', 'people', 'local']) assert.equal(m.items.find((x) => x.k === k)!.level, 'none'); assert.equal(m.items.find((x) => x.k === 'rules2')!.level, mod ? 'part' : 'none'); }
-    assert.equal(m.items.find((x) => x.k === 'rules')!.level, r.id === 'HUN' ? 'ok' : RULES[r.id] ? 'part' : 'none'); assert.equal(m.items.find((x) => x.k === 'result')!.level, r.id === 'HUN' ? 'ok' : KNOWN[r.id] ? 'part' : 'none');
+    assert.equal(m.items.find((x) => x.k === 'rules')!.level, r.id === 'HUN' ? 'ok' : RULES[r.id] ? 'part' : 'none'); assert.equal(m.items.find((x) => x.k === 'result')!.level, r.id === 'HUN' ? 'ok' : KNOWN[r.id] && !NEWER[r.id] ? 'part' : 'none');
   }
   // az első hullámban minden ország legalább alapmodul, kivéve ahol a legutóbbi eredmény nincs forrásolva – ezek név szerint látszanak
   const derived = FIRST_WAVE.filter((id) => gradeOf(id) === 'derived'); assert.deepEqual(derived.sort(), FIRST_WAVE.filter((id) => !(RULES[id] && KNOWN[id])).sort());
@@ -34,7 +34,7 @@ test('országmodulok: az állam- és kormányfő a kezdőnaphoz tartozik, nem a 
 });
 
 test('első hullám: a forrásolt legutóbbi eredmények mandátumösszege a törvényhozás létszáma; az elavult adat jelölve van', () => {
-  const SEATS: Record<string, number> = { DEU: 630, AUT: 183, POL: 460, SVK: 150, CZE: 200, ROU: 312, KOR: 300, UKR: 424, GBR: 650, CAN: 343, AUS: 150, FRA: 577, ITA: 400, JPN: 465, IND: 543, BRA: 513, RUS: 450, USA: 435 };
+  const SEATS: Record<string, number> = { DEU: 630, AUT: 183, POL: 460, SVK: 150, CZE: 200, ROU: 331, KOR: 300, UKR: 424, GBR: 650, CAN: 343, AUS: 150, FRA: 577, ITA: 400, JPN: 465, IND: 543, BRA: 513, RUS: 450, USA: 435 };
   for (const [id, n] of Object.entries(SEATS)) { const k = KNOWN[id]; assert.ok(k?.doc, id); assert.equal(k.rows.reduce((a, r) => a + r[2], 0), n, `${id}: mandátumösszeg`); assert.ok(k.date && k.src.length > 10, id); const sh = k.rows.reduce((a, r) => a + (r[3] ?? 0), 0); assert.ok(sh <= 100.5, `${id}: szavazatarányok összege ${sh}`); }
   // a játékban is ez a kiinduló összetétel, a szavazatarány a dokumentált értékekből következik
   const w = newGame({ seed: 'm', mode: 'observer', country: 'HUN', scenario: 'hu-2026-12' });

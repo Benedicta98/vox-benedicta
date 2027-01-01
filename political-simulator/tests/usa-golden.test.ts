@@ -25,17 +25,19 @@ import { newGame, type NewGame } from '../src/game/newgame.ts'; import { tick } 
 // Szándékos motorváltozás, minden minta változott: a dokumentált tisztségviselők megbízatásának vége. A modul nélküli országok választott államfőinek megbízatási határideje és ciklusszáma van
 // (a megbízatás hossza és a megengedett ciklusszám országonként forrásból: data/world/head-terms.json), a dokumentált kormányfői tisztség rendszertípusonként mért rátával forog, a határidő nélküli
 // tisztségek (uralkodók, zárt rendszerek vezetői) megüresedése az életkorból és a hivatali időből következik. A kezdőnapi minták is változtak: a határidők a kezdőnapon kerülnek az állapotba.
+// Adatváltozás, minden minta változott: a parlamentek összetétele és a választások napja az IPU Parline hivatalos nyilvántartásából (data/world/parline.json), az országadatok forrásolt javításai
+// (data/world/corrections.json: felcserélt kamaradátumok, megváltozott kamarák, hivatalosan várható következő választás), frissített kormányoldalak és tisztségviselők.
 // Ha egy szándékos motorváltozás miatt módosulnak, a változást indokolni kell, és a tárolt mintákat (Unreal-minták, mérések) is újra kell készíteni.
 const GOLD: Record<string, string[]> = {
-  'obs:HUN:arany-1': ['75821e7fd574781a', 'bb6bd380f92584fa', '57808bb0fe740174'],
-  'obs:HUN:arany-2': ['7d1c90064b584b0d', '50a208a142495761'],
-  'obs:USA:arany-1': ['09533e4595f76f3b', 'be8a22838291712f', 'e37ab1484114d8f2'],
-  'obs:USA:arany-2': ['aa935d69b4acea05', '976d1bd587cd25df'],
-  'obs:DEU:arany-1': ['40efec9ec053853d', '4f1b823741895d4f', 'd64d6d716c29b86b'],
-  'obs:DEU:arany-2': ['ecc10367ab7dec34', '3d8a516273f2dc18'],
-  'real:HUN:arany-3': ['b2efda60cb9775f6', '10f989bd872b342f'],
-  'real:USA:arany-4': ['76138cac6926f77d', 'd5056178875700ad'],
-  'obs:HUN:hu-2018-05:arany-5': ['efa65c48b2d72526', 'fc8855bddfdff24d'],
+  'obs:HUN:arany-1': ['ddfa17427363a86e', '17b7514178b44732', '808d7f77a6984424'],
+  'obs:HUN:arany-2': ['53f46aa5d0596cf4', '4cb65685101825d9'],
+  'obs:USA:arany-1': ['87c40acf08cd64b5', 'fea3c32cd56b06a8', '5700e5989d5da60e'],
+  'obs:USA:arany-2': ['3c3ba8b87e3dc68b', '20a9e2841f4a4e22'],
+  'obs:DEU:arany-1': ['bded999e757a9d51', 'dc9229847e3a223c', 'd666f452ad6c69da'],
+  'obs:DEU:arany-2': ['7bdef0aa5aef1855', '75faa34cba713659'],
+  'real:HUN:arany-3': ['4b95919dd84848f5', '8958d059e35c8c06'],
+  'real:USA:arany-4': ['d5c72980a43c2c72', 'bfd58d6381efd6e4'],
+  'obs:HUN:hu-2018-05:arany-5': ['4bf1a4373c0c0f57', 'e3760f88f5665db3'],
 };
 type Play = (w: World, d: number) => void;
 const run = (cfg: NewGame, marks: number[], play?: Play): string[] => { const w = newGame(cfg), h: string[] = []; let d = 0; for (const m of marks) { for (; d < m; d++) { tick(w); if (play) play(w, d); } h.push(stateHash(w)); } return h; };

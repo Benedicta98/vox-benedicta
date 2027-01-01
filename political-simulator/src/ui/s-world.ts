@@ -27,7 +27,7 @@ import { iso } from '../core/calendar.ts';
 import { HU_DAYS, weekday } from '../core/calendar.ts';
 import { MODULES, MODULE_IDS } from '../institutions/modules/index.ts';
 import { headVoteDay } from '../institutions/rules.ts';
-import { archiveOf } from '../world/archive.ts';
+import { archiveOf, recDay } from '../world/archive.ts';
 import type { Country, ElectRec } from '../world/types.ts';
 
 const hu = (c: string): string => ROW.get(c)?.hu ?? c;
@@ -105,7 +105,7 @@ function electionsSec(a: App, c: string): Child {
     up.map((x) => kv(x.what, day2(x.day), ` ${x.sub}`)), R.head.by === 'hereditary' ? kv(C.inst.head.title, 'örökletes tisztség', R.head.rep ? ` az országban ${R.head.rep} képviseli` : undefined) : null,
     C.inst.upper ? kv(C.inst.upper.name, `${num(C.inst.upper.seats)} hely`, C.inst.upper.elected ? ' választott' : ' nem közvetlenül választott; az összetétele nincs modellezve') : null,
     U && ut ? h('div', { style: 'margin-top:10px' }, stack(ur, ut, ut / 2), h('div', { class: 'leg', style: 'margin-top:7px' }, ur.slice(0, 6).map((p) => h('span', { key: p[0] }, dot(p[1]), `${p[0]} ${p[2]}`))), U.est ? note(h('span', { class: 'orig fict' }, 'becslés'), ' A kezdő összetétel az alsóházi arányokból számolt becslés; dokumentált felsőházi összetétel nincs betöltve. A játék közbeni választások fokozatosan felváltják.') : null) : null,
-    h('h4', { style: 'margin:14px 0 2px' }, 'Választási archívum'), h('div', { class: 'list' }, arch.map((x) => h('div', { key: x.kind + x.day, class: 'li', style: 'display:block;padding:7px 0' }, h('div', { style: 'display:flex;justify-content:space-between;gap:10px;align-items:baseline' }, h('b', null, `${recKind(C, x)}, ${fmtDate(x.day, 'hu', true)}`), h('span', { class: `orig ${x.sim || x.est ? 'fict' : 'real'}` }, x.sim ? 'szimulált' : x.est ? 'nem korhű' : 'dokumentált')), h('small', null, recText(x)), x.why?.length ? h('small', { style: 'display:block;margin-top:3px' }, `Okok: ${x.why.join('; ')}.`) : null))));
+    h('h4', { style: 'margin:14px 0 2px' }, 'Választási archívum'), h('div', { class: 'list' }, arch.map((x) => h('div', { key: x.kind + x.day, class: 'li', style: 'display:block;padding:7px 0' }, h('div', { style: 'display:flex;justify-content:space-between;gap:10px;align-items:baseline' }, h('b', null, `${recKind(C, x)}, ${recDay(x)}`), h('span', { class: `orig ${x.sim || x.est ? 'fict' : 'real'}` }, x.sim ? 'szimulált' : x.est ? 'nem korhű' : 'dokumentált')), h('small', null, recText(x)), x.why?.length ? h('small', { style: 'display:block;margin-top:3px' }, `Okok: ${x.why.join('; ')}.`) : null))));
 }
 /** A Világ menü Modulok füle: az első hullám húsz országa és Magyarország, állapot szerint. */
 function modules(a: App): Child {

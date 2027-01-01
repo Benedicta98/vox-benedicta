@@ -4,7 +4,8 @@
  * Minden állítás a programban ténylegesen meglévő adatokból következik (RULES, KNOWN, GOVERNING, a személyadatbázis), nem kézi címke.
  */
 import { RULES } from './derive.ts';
-import { GOVERNING, KNOWN, NEWER } from '../world/known.ts';
+import { GOVERNING, GOV_NOTE, KNOWN, NOT_HELD } from '../world/known.ts';
+import { newerVote } from '../world/official.ts';
 import { ROW } from '../world/data.ts';
 import { overdueVote } from '../world/build.ts';
 import { HU_MONTHS, parseDay, ymd } from '../core/calendar.ts';
@@ -51,21 +52,22 @@ export function moduleStatus(id: string, startIso: string): ModuleStatus {
   if (hu) add('rules', 'Választási szabályok', 'ok', 'A hatályos törvény szerinti vegyes rendszer töredékszavazatokkal; a 2022-es és a 2026-os hivatalos eredmény a szavazatokból újraszámolva egyezik.');
   else if (rule) add('rules', 'Választási szabályok', 'part', `Kézzel rögzített alapszabály: ${KIND_HU[rule[0]] ?? rule[0]}${rule[1] ? `, ${String(+(rule[1] * 100).toFixed(2)).replace('.', ',')}%-os küszöb` : ''}${rule[3] ? `, ${rule[3]} egyéni kerület` : ''}. A részletszabályok (kerületi beosztás, kiegyenlítő mandátumok, többlépcsős kiosztás) nincsenek modellezve, és hivatalos eredményen nincs visszamérve.`);
   else add('rules', 'Választási szabályok', 'none', 'A World Factbook leírásából levezetett közelítés.');
-  const newer = NEWER[id] && NEWER[id].date <= startIso ? NEWER[id] : null;
-  if (newer) add('result', 'Legutóbbi választási eredmény', 'none', `Elavult: ${newer.note}`);
+  const newer = hu ? null : newerVote(id, startIso);
+  if (newer) add('result', 'Legutóbbi választási eredmény', 'none', `${kn && !kn.doc ? 'Becslés' : kn || row?.lower?.parties.length ? 'Elavult' : 'Nincs betöltve'}: ${newer.note}`);
   else if (hu) add('result', 'Legutóbbi választási eredmény', 'ok', 'A Nemzeti Választási Iroda hivatalos eredménye választókerületenként (2018, 2022, 2026).');
   else if (kn?.doc && kn.url) add('result', 'Legutóbbi választási eredmény', 'part', `Országos mandátumszámok forrással (${kn.src}${kn.date ? `, ${kn.date}` : ''}); választókerületi eredmény nincs betöltve${kn.rows.some((r) => r[3] !== undefined) ? '' : ', a szavazatarány a mandátumokból becsült'}.`);
   else if (kn?.doc) add('result', 'Legutóbbi választási eredmény', 'part', `Kézi rögzítés hivatkozás nélkül, ellenőrizendő (${kn.src}).`);
+  else if (kn?.unconfirmed) add('result', 'Legutóbbi választási eredmény', 'part', `Meg nem erősített mandátumszámok: ${kn.unconfirmed}. Forrás: ${kn.src}${kn.date ? `, ${kn.date}` : ''}.`);
   else if (kn) add('result', 'Legutóbbi választási eredmény', 'part', `Nincs versengő választás; a megoszlás becslés (${kn.src}).`);
   else add('result', 'Legutóbbi választási eredmény', 'none', 'A World Factbook 2026. februári kiadásából; elavult lehet, a szavazatarány becsült.');
   /* a betöltött adat saját menetrendje szerint a kezdőnap előtt újabb választás volt esedékes: az eredmény elavult lehet (azt nem állítja, hogy a választást megtartották); a tétel szintje marad, mert az adat megvan, csak a kora bizonytalan */
-  if (!hu && !newer) { const d = overdueVote(id, parseDay(startIso)), it = items.find((x) => x.k === 'result'); if (d !== null && it) { const q = ymd(d); it.text = `Elavult lehet: a betöltött adat szerint ${q.y}. ${HU_MONTHS[q.m - 1]} táján újabb választás volt esedékes; annak megtartásáról és eredményéről nincs betöltött adat. ${it.text}`; } }
+  if (!hu && !newer) { const d = overdueVote(id, parseDay(startIso)), it = items.find((x) => x.k === 'result'); const nh = NOT_HELD[id]; if (d !== null && it && nh && nh.date <= startIso) it.text = `A legutóbbi megtartott választás eredménye; ${nh.note} (eredeti esedékesség: ${nh.due}). ${it.text}`; else if (d !== null && it) { const q = ymd(d); it.text = `Elavult lehet: a betöltött adat szerint ${q.y}. ${HU_MONTHS[q.m - 1]} táján újabb választás volt esedékes; annak megtartásáról és eredményéről nincs betöltött adat. ${it.text}`; } }
   add('history', 'Korábbi kezdőnapok', hu ? 'ok' : 'none', hu ? 'Négy kezdőnap (2018, 2022, 2026 januárja és 2026 vége), mindegyik a saját napjának dokumentált állapotával.' : 'Csak a jelenlegi állapotból indítható; korábbi, időhű kezdőállapot nincs.');
   // elnöki rendszerben az elnök egyben kormányfő: ott egyetlen betöltött tisztség is teljes adat
   const pres = row?.sys === 'presidential', one = !!L.hos || !!L.hog, both = (!!L.hos && !!L.hog) || (pres && one && !(L.hos && L.hog));
   add('leaders', 'Állam- és kormányfő', both ? 'ok' : one ? 'part' : 'none', both && !(L.hos && L.hog) ? `Valós személy a kezdőnapon: ${(L.hos ?? L.hog)!.n} (elnöki rendszer: az elnök egyben a végrehajtó hatalom vezetője). Forrás: Wikidata.` : both ? (L.hos === L.hog ? `Valós személy a kezdőnapon: ${L.hos!.n}. Forrás: Wikidata.` : `Valós személyek a kezdőnapon: ${L.hos!.n} (államfő), ${L.hog!.n} (kormányfő). Forrás: Wikidata.`) : one ? `Csak az egyik tisztség betöltője ismert a kezdőnapon: ${(L.hos ?? L.hog)!.n}. Forrás: Wikidata.` : 'A kezdőnapra nincs betöltött személy; a vezetők kitalált szereplők.');
   add('people', 'Miniszterek, képviselők, pártvezetők', hu ? 'ok' : 'none', hu ? 'Az Országgyűlés képviselői, a kormánytagok és a pártelnökök 2014-től, időben változó tisztségekkel.' : 'Nincs betöltve; a kormány tagjai és a képviselők kitalált szereplők.');
-  add('gov', 'Kormánypártok', hu ? 'ok' : GOVERNING[id] ? 'part' : 'none', hu ? 'A kezdőnapon hivatalban lévő kormány összetétele dokumentált.' : GOVERNING[id] ? 'Kézzel rögzített lista a jelenlegi kormánypártokról; a tárcák elosztása nincs betöltve.' : 'Nincs rögzítve; a kormányt a legnagyobb párt köré a program állítja össze.');
+  add('gov', 'Kormánypártok', hu ? 'ok' : GOVERNING[id] ? 'part' : 'none', hu ? 'A kezdőnapon hivatalban lévő kormány összetétele dokumentált.' : GOVERNING[id] ? `Kézzel rögzített lista a jelenlegi kormánypártokról; a tárcák elosztása nincs betöltve.${GOV_NOTE[id] ? ` Megjegyzés: ${GOV_NOTE[id]}.` : ''}` : 'Nincs rögzítve; a kormányt a legnagyobb párt köré a program állítja össze.');
   add('local', 'Területi és helyi szint', hu ? 'ok' : 'none', hu ? '3177 település, 19 vármegye és a főváros a 2014-es, a 2019-es és a 2024-es hivatalos eredménnyel.' : MODULES[id] ? `A területi beosztás rögzített (${MODULES[id].territory.map((x) => `${x.units} ${x.name}`).join(', ')}), de a területi kormányok, törvényhozások és a helyi választások hiányoznak; kitalált naptár szerint a játék nem tart helyi választást.` : row?.federal ? 'Nincs: a szövetségi tagállamok, tartományok kormányai és választásai hiányoznak.' : 'Nincs: a régiók és a helyi önkormányzatok választásai hiányoznak.');
   const M = hu ? undefined : MODULES[id];
   if (M) moduleItems(M, add);

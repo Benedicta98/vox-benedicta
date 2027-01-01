@@ -49,7 +49,7 @@ export interface CountryRules {
   t: { court: string; currency: string; legislature: string; mp: string };
 }
 /** Egy ország választási archívumának sora (alsóház, felsőház vagy államfő); a játék közben keletkezett sorok szimuláltak. */
-export interface ElectRec { day: number; kind: 'lower' | 'upper' | 'head'; sim: boolean; seats?: [string, number][]; shares?: [string, number][]; gov?: string; leader?: string; note?: string; /** nem korhű vagy becsült sor (például korábbi kezdőnapnál a későbbi dokumentált összetétel) */ est?: boolean; /** a kormányoldal a legnagyobb pártokból levezetett becslés, nem dokumentált kormányösszetétel */ govEst?: boolean }
+export interface ElectRec { day: number; /** a sor napja nem választás napja: a választásé nincs a betöltött adatokban */ noday?: true; kind: 'lower' | 'upper' | 'head'; sim: boolean; seats?: [string, number][]; shares?: [string, number][]; gov?: string; leader?: string; note?: string; /** nem korhű vagy becsült sor (például korábbi kezdőnapnál a későbbi dokumentált összetétel) */ est?: boolean; /** a kormányoldal a legnagyobb pártokból levezetett becslés, nem dokumentált kormányösszetétel */ govEst?: boolean }
 
 /** Évesített arányok tizedes törtként (0.03 = 3%). */
 export interface Economy {

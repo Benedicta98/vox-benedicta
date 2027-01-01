@@ -6,8 +6,9 @@ import type { Country, CountryId, ElectRec, World } from './types.ts';
 import { dpow } from '../core/dmath.ts';
 import { largestRemainder } from '../institutions/electoral.ts';
 import { nextUpper } from '../institutions/rules.ts';
-import { KNOWN, NEWER } from './known.ts';
-import { HU_MONTHS, iso, ymd } from '../core/calendar.ts';
+import { KNOWN, NOT_HELD } from './known.ts';
+import { compositionDay, newerVote, suspendedHouse, voteDay } from './official.ts';
+import { HU_MONTHS, fmtDate, iso, ymd } from '../core/calendar.ts';
 import { govDerived, overdueVote } from './build.ts';
 
 export const seatRows = (c: Country): [string, number][] => [...c.parties].filter((p) => p.seats > 0).sort((a, b) => b.seats - a.seats).map((p) => [p.short, p.seats]);
@@ -20,11 +21,16 @@ export function record(w: World, id: CountryId, rec: ElectRec): void { const c =
 export function overdueAt(c: Country, start: number): string | null {
   const d = overdueVote(c.id, start); if (d === null || c.lastElection >= d - 45) return null; const t = ymd(d); return `${t.y}. ${HU_MONTHS[t.m - 1]}`;
 }
+/** Ha az esedékes választást a kezdőnapig dokumentáltan nem tartották meg (known.ts: NOT_HELD), a forrásolt megjegyzés; különben null. */
+export function notHeldAt(c: Country, start: number): string | null { const h = NOT_HELD[c.id]; return h && h.date <= iso(start) && overdueAt(c, start) ? `${h.note} (eredeti esedékesség: ${h.due})` : null; }
+/** a sor napja; ahol a választás napja nincs a betöltött adatokban, a mezőben nem áll kitalált nap */
+export const recDay = (x: ElectRec): string => (x.noday ? 'a napja nincs betöltve' : fmtDate(x.day, 'hu', true));
 /** A kezdő sor: a játék kezdetén (régi mentésnél a betöltéskor) érvényes alsóházi összetétel és kormány. */
 export function startRow(c: Country, start: number): ElectRec {
-  const sim = c.lastElection > start, old = NEWER[c.id] && NEWER[c.id].date <= iso(start) ? NEWER[c.id] : null, doc = c.parties.some((p) => p.documented), kd = KNOWN[c.id]?.date, later = !sim && !!kd && kd > iso(start), due = sim || later || old || !doc ? null : overdueAt(c, start);
-  const note = sim ? 'a mentés betöltésekor érvényes összetétel' : later ? `nem korhű: a ${kd}-i választás összetétele; a kezdőnapra nincs dokumentált adat` : old ? `elavult összetétel: ${old.note}` : due ? `elavult lehet: a betöltött adat szerint ${due} táján újabb választás volt esedékes; annak megtartásáról és eredményéről nincs betöltött adat, ez a korábbi választás összetétele` : doc ? 'a kezdőnapon érvényes, dokumentált összetétel' : 'a kezdőnapi összetétel becslés';
-  return { day: Math.min(c.lastElection, start), kind: 'lower', sim, seats: seatRows(c), gov: c.parties.filter((p) => p.inGov).map((p) => p.short).join(' – '), leader: c.leader, note, ...(later || old || due || !doc ? { est: true } : {}), ...(!sim && govDerived(c) ? { govEst: true } : {}) };
+  const sim = c.lastElection > start, doc = c.parties.some((p) => p.documented), cd = c.id === 'HUN' ? null : compositionDay(c.id), later = !sim && cd !== null && cd > start && (doc || !!KNOWN[c.id]?.date);
+  const old = sim || later ? null : newerVote(c.id, iso(start)), unc = KNOWN[c.id]?.unconfirmed, held = sim || later || old || !doc ? null : notHeldAt(c, start), due = sim || later || old || !doc || held ? null : overdueAt(c, start), day = sim ? c.lastElection : voteDay(c, start);
+  const note = sim ? 'a mentés betöltésekor érvényes összetétel' : later ? `nem korhű: a ${iso(cd!)}-i választás összetétele; a kezdőnapra nincs dokumentált adat` : old ? `${doc ? 'elavult' : 'becsült'} összetétel: ${old.note}` : held ? `a legutóbbi megtartott választás dokumentált összetétele; ${held}` : due ? `elavult lehet: a betöltött adat szerint ${due} táján újabb választás volt esedékes; annak megtartásáról és eredményéről nincs betöltött adat, ez a korábbi választás összetétele` : doc ? 'a kezdőnapon érvényes, dokumentált összetétel' : unc ? `meg nem erősített összetétel: ${unc}` : suspendedHouse(c.id, start) ? 'a törvényhozás működését felfüggesztették; a kezdőnapi összetétel becslés, nem a választás eredménye' : 'a kezdőnapi összetétel becslés';
+  return { day: day === null ? start : Math.min(day, start), ...(day === null ? { noday: true as const } : {}), kind: 'lower', sim, seats: seatRows(c), gov: c.parties.filter((p) => p.inGov).map((p) => p.short).join(' – '), leader: c.leader, note, ...(later || old || due || !doc ? { est: true } : {}), ...(!sim && govDerived(c) ? { govEst: true } : {}) };
 }
 /** A kormányoldal a képernyőn becslésként jelölendő: a kezdőnapi kormány áll még, szimulált választás nem volt, és a kezdőnapi kormányoldal levezetett. */
 export const govEstimated = (w: World, c: Country): boolean => c.govNo === 1 && c.lastElection <= w.start && govDerived(c);

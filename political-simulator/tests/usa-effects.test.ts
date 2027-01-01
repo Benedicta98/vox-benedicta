@@ -174,14 +174,23 @@ test('a népszámlálás átrendezi a képviselői helyeket, az elektorokat és 
 
 // ================================================================ alkotmányos és intézményi változás
 /** A választás előestéjén kialakított helyzet, amelyben az országos szavazás és az elektori szám győztese eltér: a B párt sok tagállamban kevéssel, az A párt néhány nagyban nagyon vezet. */
-function split(w: World): void { const us = w.us!, big = ['CA', 'NY', 'IL', 'MA', 'MD', 'NJ', 'WA'].map(stOf); us.st.forEach((_, i) => { if (i < 51) nudge(w, { st: i, p: { [A]: (big.includes(i) ? 1.4 : -0.25) - us.env.st[i] } }); }); }
+/**
+ * A megépített helyzet: az egyik nagy tömb (`pack`) szavazói hét nagy tagállamba tömörülnek (ott nagy előnye van), a többi tagállamban kis hátrányba kerül (`small`), ezért országosan több szavazatot,
+ * de kevesebb elektort szerezhet. A tagállami eltérések a két tömb országos eltolásának különbségét is kiegyenlítik.
+ */
+function split(w: World, pack: string, small: number): void { const us = w.us!, T = us.env.top, sg = pack === T[0] ? 1 : -1, nat = (us.env.p[T[0]] ?? 0) - (us.env.p[T[1]] ?? 0), big = ['CA', 'NY', 'IL', 'MA', 'MD', 'NJ', 'WA'].map(stOf); us.st.forEach((_, i) => { if (i < 51) nudge(w, { st: i, p: { [T[0]]: sg * (big.includes(i) ? 1.5 : small) - nat - us.env.st[i] } }); }); }
 const best = (o: Record<string, number>): string => Object.keys(o).sort((a, b) => o[b] - o[a])[0];
 
 test('elfogadott alkotmánymódosítás után az országos szavazás dönt; ugyanabban a helyzetben a mai rend szerint a másik jelölt nyer', (t) => {
   const v = at('eve'), w = at('y31'), us = w.us!; assert.equal(fedRule(w, 'ec.mode'), 'college'); const a = E.startAmendment(w, 'npv', 'congress', A, ['próba 1']) as UsAmendment; assert.ok(a); accept(w, us.fed.msr.find((m) => m.k === 'amend' && m.ref === a.id)!); assert.equal(a.stg, 'rat'); assert.equal(fedRule(w, 'ec.mode'), 'college', 'a javaslat önmagában nem hatályos');
   a.rat = us.st.map((_, i) => i).filter((i) => us.st[i].k === 'state').slice(0, E.statesNeeded(w, 'ratify')); a.rej = []; us.el.cal = us.el.cal.filter((c) => c[2] !== a.id); run('due:rat', w, a.id); assert.equal(a.stg, 'ok'); assert.equal(fedRule(w, 'ec.mode'), 'npv');
-  to(w, STOPS.eve); for (const x of [v, w]) { split(x); to(x, electionDay(2032)); for (let i = 0; i < 90 && x.us!.el.ec!.stg !== 'done'; i++) labStep(x); } const x = v.us!.el.ec!, y = us.el.ec!, cv = cycleOf(v.us!, 2032)!, cw = cycleOf(us, 2032)!;
-  t.diagnostic(`mai rend: szavazatok ${JSON.stringify(x.pv)}, elektorok ${JSON.stringify(x.ev)}; módosítás után: szavazatok ${JSON.stringify(y.pv)}`); assert.equal(best(x.pv), A); assert.equal(best(x.ev), B); assert.equal(x.win, B); assert.equal(best(y.pv), A); assert.equal(y.win, A); assert.ok(cv.ev && !cw.ev);
+  // Hogy melyik tömb tömörítésével és mekkora hátránnyal válik szét a szavazatok és az elektorok többsége, az a jelöltek erejétől és a hangulattól is függ (azok pedig a világ pályájától): a próba a mai rend
+  // világán néhány beállítást kipróbál, és azt használja, amelyikkel a helyzet létrejön (korábban egyetlen rögzített beállítás állt itt, amely egy másik pályán már nem adott szétválást).
+  const vote = (x: World, pack: string, small: number): void => { split(x, pack, small); to(x, electionDay(2032)); for (let i = 0; i < 90 && x.us!.el.ec!.stg !== 'done'; i++) labStep(x); };
+  let cfg: [string, number] | null = null; for (const small of [-0.25, -0.1, -0.4, 0, 0.1]) { for (const p of P2) { const q = at('eve'); vote(q, p, small); const e = q.us!.el.ec!; if (best(e.pv) === p && best(e.ev) !== p) { cfg = [p, small]; break; } } if (cfg) break; }
+  assert.ok(cfg, 'a szavazatok és az elektorok többsége egyik kipróbált beállítással sem válik szét'); const [X, small] = cfg!, Y = X === A ? B : A;
+  to(w, STOPS.eve); for (const x of [v, w]) vote(x, X, small); const x = v.us!.el.ec!, y = us.el.ec!, cv = cycleOf(v.us!, 2032)!, cw = cycleOf(us, 2032)!;
+  t.diagnostic(`tömörített tömb: ${X}, a többi tagállamban ${small}; mai rend: szavazatok ${JSON.stringify(x.pv)}, elektorok ${JSON.stringify(x.ev)}; módosítás után: szavazatok ${JSON.stringify(y.pv)}`); assert.equal(best(x.pv), X); assert.equal(best(x.ev), Y); assert.equal(x.win, Y); assert.equal(best(y.pv), X); assert.equal(y.win, X); assert.ok(cv.ev && !cw.ev);
 });
 
 test('egy tagállami szabályváltozás megváltoztatja az elektorok elosztását a következő választáson', () => {

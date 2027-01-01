@@ -16,7 +16,9 @@ import { headSince, vdemSuspended } from '../src/polity/seed.ts';
 import { changesOf } from '../src/polity/view.ts';
 import type { Country, World } from '../src/world/types.ts';
 
-const first = newGame({ seed: 'fordulat', mode: 'observer', country: 'HUN' }); for (let d = 0; d < 35; d++) tick(first);
+const first = newGame({ seed: 'fordulat', mode: 'observer', country: 'HUN' });
+// Nigériában a hivatalos naptár szerint 2027. január 16-án választanak: a fájl nigériai próbái választás nélküli kezdőhónapot tételeznek fel, ezért a választás itt egy évvel később van
+first.countries.NGA.nextElection += 365; for (let d = 0; d < 35; d++) tick(first);
 const at = (id: string): { w: World; c: Country; P: NonNullable<Country['pol']> } => { const w = structuredClone(first), c = w.countries[id]; return { w, c, P: c.pol! }; };
 const last = (c: Country, k: string) => [...c.pol!.log].reverse().find((e) => e.k === k);
 const real = (c: Country): boolean => { const E = c.elite!, id = seatOf(c) === 'H' ? E.hos : E.hog; return !!id && !!E.p[id]?.q; };

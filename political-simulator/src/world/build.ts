@@ -12,6 +12,7 @@ import { GOVERNING, HEAD_UNTIL, HU_SHORT, KNOWN } from './known.ts';
 import { MODULES } from '../institutions/modules/index.ts';
 import { headTermAt, nextRegular, onOrBefore } from '../institutions/rules.ts';
 import { initUpper } from './archive.ts';
+import { compositionDay } from './official.ts';
 const PARTY_COLORS = ['#5b8ff0', '#e2703a', '#3fae8e', '#c9a227', '#c86aa8', '#7b6be0', '#d9534f', '#7f9b3f', '#4aa8c9', '#a0785a', '#8d8f96', '#b4b0a4'];
 const v = (x: [number | null, number] | null | undefined, d: number): number => (x && Number.isFinite(x[1]) ? x[1] : d);
 
@@ -116,11 +117,14 @@ export function buildCountry(r: CountryRow, rng: Rng, startDay: number, dated?: 
   else for (const p of [...parties].sort((a, b) => b.seats - a.seats)) { if (acc > need) break; if (isResidual(p)) continue; p.inGov = true; acc += p.seats; }
   const term = inst.lower.termMonths * 30.44, last = dated ? parseDay(dated.lastElection) : known?.date ? parseDay(known.date) : ch?.last ? parseNext(ch.last) : null;
   let next = dated ? parseDay(dated.electionDay) : known?.date ? Math.round(parseDay(known.date) + term) : ch?.next ? parseNext(ch.next) : null;
+  // a hivatalosan várható következő választás, ahol a számított nap ettől nyilvánvalóan eltérne; korábbi kezdőnapnál, amelyhez képest egy egész ciklusnál messzebb van, nem érvényes
+  const due = !dated && ch?.due ? parseNext(ch.due) : null; if (due !== null && due >= startDay + 14 && due <= startDay + term) next = due;
   if (next == null) next = last != null ? Math.round(last + term) : startDay + Math.round(rng.range(120, term));
   while (next < startDay + 14) next = Math.round(next + term);
   while (next - term > startDay + 14) next = Math.round(next - term); // korábbi kiindulópontnál a ciklus visszafelé is illeszkedik
+  // a legutóbbi választás napja: a betöltött összetétel dokumentált (hivatalos) napja, ha nem későbbi a kezdőnapnál; különben a hónapból vagy a ciklus hosszából számított horgony, amely nem jelenik meg választási napként (official.ts: voteDay)
   // a kormány hivatalba lépése: a keltezett adatból, ennek híján a legutóbbi választás napja
-  const voted = last === null ? startDay - 400 : Math.min(last, Math.round(next - term), startDay), since = dated ? Math.min(parseDay(dated.govSince), startDay) : voted;
+  const day = dated ? null : compositionDay(r.id), voted = day !== null && day <= startDay && (last !== null || day > startDay - term) ? day : last === null ? startDay - 400 : Math.min(last, Math.round(next - term), startDay), since = dated ? Math.min(parseDay(dated.govSince), startDay) : voted;
   const eco = buildEconomy(r), demo = buildDemography(r);
   const partners: [CountryId, number][] = r.partners.map(([n, w]) => [countryByEnglish(n), w / 100] as [string | undefined, number]).filter((x): x is [string, number] => !!x[0] && x[0] !== r.id);
   const c: Country = {

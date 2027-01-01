@@ -116,11 +116,13 @@ test('valós személyről szóló ok semleges: nincs személyiség, egészség, 
   const w = hu(), n = w.nation, real = new Set(Object.values(n.actors).filter((a) => a.q).map((a) => a.id)), names = Object.values(n.actors).filter((a) => a.q).map((a) => a.name);
   assert.ok(real.size > 20, 'a magyar világban vannak valós szereplők');
   const BAD = /beteg|egészség(?!ügy)|elhunyt|halál|meghalt|kór|idős|öreg|éves|életkor|fárad|kiég|botrány|gyanú|vád|bűn|korrup|visszaél|plágium|csalás|lop|hazug|részeg|alkalmatlan|gyenge|tehetség|becsvágy|karizm|indulat|lobban|makacs|ambíci|hiú|nézeteltérés|menesztés oka|megbukott miniszter/i;
+  /* a pártnevek nem a személyről szólnak: egy kitalált párt neve (például „Idősek Szava”) ne akadjon fenn a szűrőn */
+  const pn = n.parties.flatMap((p) => [p.name, p.short]).filter((x) => x.length > 2).sort((a, b) => b.length - a.length), strip = (x: string): string => { for (const nm of pn) x = x.split(nm).join('§'); return x; };
   let k = 0, lines = 0;
   for (const c of rows(w)) {
     const who = (c.actors ?? []).filter((id) => real.has(id)); if (!who.length) continue; k++;
     // a fiatalítás sora a (kitalált vagy valós) alelnök életkorát tényként közli: ott az életkor nem hanyatlásként szerepel, a többi tilalom ott is áll
-    for (const x of c.why!) { lines++; if (/kitalált szereplő/.test(x) && !names.some((nm) => x.includes(nm))) continue; assert.ok(!(c.kind === 'generation' ? new RegExp(BAD.source.replace('éves|életkor|', ''), 'i') : BAD).test(x), `valós szereplőt érintő sor oka nem semleges: [${c.kind}] ${c.text} → ${x}`); }
+    for (const x of c.why!) { lines++; if (/kitalált szereplő/.test(x) && !names.some((nm) => x.includes(nm))) continue; assert.ok(!(c.kind === 'generation' ? new RegExp(BAD.source.replace('éves|életkor|', ''), 'i') : BAD).test(strip(x)), `valós szereplőt érintő sor oka nem semleges: [${c.kind}] ${c.text} → ${x}`); }
   }
   assert.ok(k >= 3 && lines >= 6, `kevés valós szereplőt érintő sor (${k})`);
   // valós személy távozása: indok nélkül, a brief szerinti semleges szöveggel; „kitalált szereplő” megjelölés valós névvel soha nem áll egy okban

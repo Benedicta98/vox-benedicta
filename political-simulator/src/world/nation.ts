@@ -11,6 +11,7 @@ import oevkJson from '../../data/hu/oevk.json' with { type: 'json' };
 import { regionArea, regionCenter, regionContains, regionsOf } from '../geo/topology.ts';
 import { REG_NAME, REG_POP, REG_SEATS } from './regpop.ts';
 import { GOV_SINCE, HEAD_UNTIL, HOME, KNOWN } from './known.ts';
+import { voteDay } from './official.ts';
 import { runoff } from '../politics/runoff.ts';
 import { BUDGET_LINES, POLICIES, type PostId } from '../gov/policies.ts';
 import { BASE_SALIENCE, BASE_TURNOUT, GROUP_IDS, ISSUE_IDS, calibrate, groupWeights, performance, tally, looseness } from '../society/model.ts';
@@ -374,7 +375,7 @@ export function buildGenericNation(c: Country, r: Rng, startDay: number): Nation
   if (el.smcSeats) { const ids = seeds.map((p) => p.id), t = tally(n, ids, 'smc'), cap = Object.fromEntries(seeds.map((p) => [p.id, p.seats])); const list: [number, string, string][] = []; n.cons.forEach((q, ci) => ids.forEach((p, i) => list.push([t.cons[ci][i], q.id, p]))); list.sort((a, b) => b[0] - a[0] || (a[1] < b[1] ? -1 : 1)); for (const [, q, p] of list) if (!winners[q] && cap[p] > 0) { winners[q] = p; cap[p]--; } }
   if (el.smcSeats && !el.listSeats) fitDistricts(n, r, seeds, winners);
   seatMps(n, r, pool, Object.fromEntries(seeds.map((p) => [p.id, p.seats])), winners);
-  n.elections.push({ id: 'e0', day: c.lastElection, country: c.id, kind: 'parliament', simulated: false, turnout: 0.64, list: {}, seats: Object.fromEntries(seeds.map((p) => [p.id, p.seats])), winners: {}, names: Object.fromEntries(seeds.map((p) => [p.id, [p.short, p.color]])), source: KNOWN[c.id]?.src ?? 'CIA World Factbook', valid: 0, note: KNOWN[c.id]?.rows.some((p) => p[3]) ? 'A mandátumok és a nagyobb pártok szavazatarányai dokumentáltak, a körzeti eloszlás becslés.' : 'A mandátumok dokumentáltak, a szavazatarány a mandátumokból becsült.' });
+  n.elections.push({ id: 'e0', day: c.lastElection, country: c.id, kind: 'parliament', simulated: false, turnout: 0.64, list: {}, seats: Object.fromEntries(seeds.map((p) => [p.id, p.seats])), winners: {}, names: Object.fromEntries(seeds.map((p) => [p.id, [p.short, p.color]])), source: KNOWN[c.id]?.src ?? 'CIA World Factbook', valid: 0, note: KNOWN[c.id]?.rows.some((p) => p[3]) ? 'A mandátumok és a nagyobb pártok szavazatarányai dokumentáltak, a körzeti eloszlás becslés.' : !c.parties.some((p) => p.documented) ? 'A mandátumok és a szavazatarányok becslések, nem dokumentált eredmények.' : 'A mandátumok dokumentáltak, a szavazatarány a mandátumokból becsült.' });
   const govs = c.parties.filter((p) => p.inGov).sort((a, b) => b.seats - a.seats).map((p) => p.id);
   if (GOV_SINCE[c.id]) c.govSince = parseDay(GOV_SINCE[c.id]);
   formInitialGovernment(n, r, govs.length ? govs : [seeds[0].id], c.govSince, pool, year);
@@ -383,7 +384,7 @@ export function buildGenericNation(c: Country, r: Rng, startDay: number): Nation
   n.president = { actor: head?.id ?? n.government!.pm, since: c.govSince, until: HEAD_UNTIL[c.id] ? parseDay(HEAD_UNTIL[c.id]) : pres ? c.nextElection + 45 : startDay + Math.round(c.inst.head.termMonths * 30.4 * 0.6) };
   // országmodul: a kormányfő tisztségneve, az államfő megbízatásának dokumentált vége és megkezdett ciklusai
   if (c.inst.rules) { const pm = n.actors[n.government!.pm]; if (pm) pm.role = c.inst.pmTitle; if (c.headUntil != null) { n.president.until = c.headUntil; n.effect.presTerms = c.headTerms ?? 1; n.effect.cmTermEnd = c.headUntil; } else if (c.inst.rules.head.by === 'hereditary') n.president.until = startDay + 99999; }
-  n.facts = [{ day: c.lastElection, title: `Legutóbbi választás: ${c.parties.slice(0, 4).map((p) => `${p.short} ${p.seats}`).join(', ')}.`, source: KNOWN[c.id]?.src ?? 'CIA World Factbook', url: KNOWN[c.id]?.url ?? 'https://github.com/factbook/factbook.json' }];
+  n.facts = [{ day: voteDay(c, startDay) ?? startDay, title: `${voteDay(c, startDay) === null || !c.parties.some((p) => p.documented) ? 'Kezdőnapi összetétel, a választás eredménye nincs betöltve' : 'A betöltött összetétel választása'}: ${c.parties.slice(0, 4).map((p) => `${p.short} ${p.seats}`).join(', ')}.`, source: KNOWN[c.id]?.src ?? 'CIA World Factbook', url: KNOWN[c.id]?.url ?? 'https://github.com/factbook/factbook.json' }];
   void pcOf;
   return n;
 }

@@ -17,7 +17,7 @@ import { btn, dot, empty, icon, iconBtn, kv, note, num, pct, row, sec, seg, sele
 import { CAT, esc, figure, hideTip, hover, lineChart, REG, type Ser, showTip, stack, table } from './charts.ts';
 import { origin } from './s-intl.ts';
 import { recKind, recText } from './s-world.ts';
-import { archiveOf, govEstimated } from '../world/archive.ts';
+import { archiveOf, govEstimated, recDay } from '../world/archive.ts';
 import { isResidual, isRulingBloc } from '../world/residual.ts';
 import { fmtDate, ymd } from '../core/calendar.ts';
 import { ROW, SOVEREIGN } from '../world/data.ts';
@@ -199,7 +199,7 @@ function eventRow(a: App, e: PolityEvent, key: number | string, where?: string):
 /** Egy ország választásai a kezdőnap óta, a legújabbal kezdve: az eredmény, a kormány és (szimulált választásnál) az okok bontása. */
 function electLog(a: App, c: string): Child {
   const w = a.w!, C = w.countries[c], l = [...archiveOf(w, c)].reverse(), more = a.v('ideo.elmore', false), sim = l.filter((x) => x.sim).length;
-  return sec(`Választások és okaik (${sim})`, l.slice(0, more ? 30 : 6).map((x) => h('div', { key: x.kind + x.day, class: 'nw' }, h('b', null, `${cap(recKind(C, x))}, ${fmtDate(x.day, 'hu', true)}`), h('small', null, x.sim ? 'szimulált' : x.est ? 'nem korhű vagy becsült' : 'dokumentált'), h('p', null, recText(x)), x.why?.length ? h('p', null, h('b', null, 'Okok: '), x.why.join('; '), '.') : null)),
+  return sec(`Választások és okaik (${sim})`, l.slice(0, more ? 30 : 6).map((x) => h('div', { key: x.kind + x.day, class: 'nw' }, h('b', null, `${cap(recKind(C, x))}, ${recDay(x)}`), h('small', null, x.sim ? 'szimulált' : x.est ? 'nem korhű vagy becsült' : 'dokumentált'), h('p', null, recText(x)), x.why?.length ? h('p', null, h('b', null, 'Okok: '), x.why.join('; '), '.') : null)),
     l.length > 6 && !more ? h('div', { class: 'acts' }, btn(`Mind a ${l.length} mutatása`, () => a.set('ideo.elmore', true), { small: true })) : null,
     note('A szimulált választásoknál az okok azt bontják tényezőkre, mi mozgatta a vezető kormánypárt támogatottságát az előző választás óta: a kormány teljesítményének megítélése, a kormányzás kopása, a megítélés hullámzása, a pártok irányvonalának vonzereje, a törzsszavazók visszarendeződése és a modell véletlen tagja. A tagok összege a tényleges változás.'));
 }

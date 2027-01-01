@@ -1,18 +1,20 @@
 /** Országmodulok: a 14 ország naptára, kormányalakítási és -buktatási szabályai, választási rendszere, 12 éves futása és a hírszövegek intézménynevei. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { newGame } from '../src/game/newgame.ts';
 import { tick } from '../src/game/tick.ts';
 import { dayOf, iso, parseDay, weekday, ymd } from '../src/core/calendar.ts';
 import { MODULES, MODULE_IDS } from '../src/institutions/modules/index.ts';
 import { addMonths, blockedKinds, canCitizenReferendum, canDissolve, canJudicialReview, canNoConfidence, formationRule, headTermEnds, headVoteDay, localize, nextRegular, snapDay, term } from '../src/institutions/rules.ts';
-import { archiveOf, govEstimated } from '../src/world/archive.ts';
+import { archiveOf, startRow, govEstimated } from '../src/world/archive.ts';
 import { govDerived, overdueVote } from '../src/world/build.ts';
-import { GOVERNING, NEWER } from '../src/world/known.ts';
+import { GOVERNING, NEWER, NOT_HELD } from '../src/world/known.ts';
 import { blockedCommand, collegeElection } from '../src/institutions/country.ts';
 import { exec } from '../src/game/commands.ts';
 import { upcoming } from '../src/politics/calendar.ts';
 import { moduleStatus } from '../src/institutions/status.ts';
+import { CORRECTIONS, COUNTRIES, FIXED, ROW } from '../src/world/data.ts';
 import { SCENARIOS } from '../src/institutions/modules/hungary.ts';
 import { HIST_SCENARIOS } from '../src/institutions/modules/hu-history.ts';
 import { govOf } from '../src/polity/regime.ts';
@@ -30,7 +32,7 @@ const WANT: Record<string, Want> = {
   ESP: { next: '2030-11-24', wd: 0, kind: 'pr_regional', lower: 350, term: 48, upper: [265, true], inv: 'present', nc: 'constructive', defeat: 'formation', by: 'hereditary', head: 'király', pm: 'miniszterelnök', early: 'pm' },
   POL: { next: '2027-10-10', wd: 0, kind: 'pr_regional', lower: 460, term: 48, upper: [100, true], inv: 'present', nc: 'constructive', defeat: 'formation', by: 'direct', head: 'köztársasági elnök', pm: 'miniszterelnök', early: 'deadlock' },
   AUT: { next: '2029-09-23', wd: 0, kind: 'pr', lower: 183, term: 60, upper: [60, false], inv: 'none', nc: 'simple', defeat: 'formation', by: 'direct', head: 'szövetségi elnök', pm: 'kancellár', early: 'pm' },
-  ROU: { next: '2028-11-26', wd: 0, kind: 'pr', lower: 312, term: 48, upper: [136, true], inv: 'all', nc: 'simple', defeat: 'formation', by: 'direct', head: 'államelnök', pm: 'miniszterelnök', early: 'deadlock' },
+  ROU: { next: '2028-11-26', wd: 0, kind: 'pr', lower: 331, term: 48, upper: [136, true], inv: 'all', nc: 'simple', defeat: 'formation', by: 'direct', head: 'államelnök', pm: 'miniszterelnök', early: 'deadlock' },
   SVK: { next: '2027-09-25', wd: 6, kind: 'pr', lower: 150, term: 48, upper: null, inv: 'present', nc: 'simple', defeat: 'formation', by: 'direct', head: 'köztársasági elnök', pm: 'miniszterelnök', early: 'deadlock' },
   CZE: { next: '2029-09-29', wd: 6, kind: 'pr_regional', lower: 200, term: 48, upper: [81, true], inv: 'present', nc: 'simple', defeat: 'formation', by: 'direct', head: 'köztársasági elnök', pm: 'miniszterelnök', early: 'deadlock' },
   CAN: { next: '2029-10-15', wd: 1, kind: 'fptp', lower: 343, term: 48, upper: [105, false], inv: 'none', nc: 'simple', defeat: 'dissolve_or_resign', by: 'hereditary', head: 'király', pm: 'miniszterelnök', early: 'pm' },
@@ -209,20 +211,21 @@ test('Magyarország nem játszott sora a kezdőnapon hivatalban lévő kormányt
   // kormányváltás cikluson belül nincs a kezdőpontok között; a megnevezett kormányfő a sor kormányához tartozó, a kezdőnapra dokumentált személy
   for (const c of [may, apr, y25]) if (c.leaderQ) assert.ok(c.leader.length > 0);
 });
-test('elavult lehet: ahol a betöltött adat saját menetrendje szerint a kezdőnap előtt újabb választás volt esedékes, a kezdő sor nem a kezdőnapon érvényes összetétel', () => {
-  const w = newGame({ seed: 'elavult', mode: 'observer', country: 'DEU' }), start = w.start, VALID = 'a kezdőnapon érvényes, dokumentált összetétel'; let n = 0;
+test('elavult lehet: ahol a betöltött adat saját menetrendje szerint a kezdőnap előtt újabb választás volt esedékes, a kezdő sor nem állítja, hogy az összetétel a kezdőnapon érvényes', () => {
+  const w = newGame({ seed: 'elavult', mode: 'observer', country: 'DEU' }), start = w.start, VALID = 'a kezdőnapon érvényes, dokumentált összetétel'; let held = 0, newer = 0;
   for (const id of Object.keys(w.countries)) {
     const c = w.countries[id], x = archiveOf(w, id)[0], due = overdueVote(id, start), stale = due !== null && c.lastElection < due - 45;
     if (!stale) continue;
-    assert.notEqual(x.note, VALID, id); assert.equal(x.est, true, id);
-    if (c.parties.some((p) => p.documented) && !NEWER[id]) {
-      n++; assert.match(x.note!, /^elavult lehet: a betöltött adat szerint \d{4}\. [a-záéíóöőúüű]+ táján újabb választás volt esedékes; annak megtartásáról és eredményéről nincs betöltött adat/, id);
-      const st = moduleStatus(id, iso(start)).items.find((i) => i.k === 'result')!; assert.match(st.text, /^Elavult lehet: /, id);
-    }
+    assert.notEqual(x.note, VALID, id); const st = moduleStatus(id, iso(start)).items.find((i) => i.k === 'result')!;
+    if (NOT_HELD[id]) { held++; assert.match(x.note!, /^a legutóbbi megtartott választás dokumentált összetétele; az esedékes .*választást .*(nem tartották meg|elhalasztották)/, id); assert.equal(x.est, undefined, id); assert.match(st.text, /^A legutóbbi megtartott választás eredménye; /, id); }
+    else if (NEWER[id]) { newer++; assert.match(x.note!, c.parties.some((p) => p.documented) ? /^elavult összetétel: / : /^becsült összetétel: /, id); assert.equal(x.est, true, id); }
+    else if (c.parties.some((p) => p.documented)) { assert.match(x.note!, /^elavult lehet: a betöltött adat szerint \d{4}\. [a-záéíóöőúüű]+ táján újabb választás volt esedékes; annak megtartásáról és eredményéről nincs betöltött adat/, id); assert.equal(x.est, true, id); assert.match(st.text, /^Elavult lehet: /, id); }
   }
-  assert.ok(n >= 20, `jelölt országok: ${n}`);
-  // Magyarország sora a 2026-os választás eredménye: nem elavult; korábbi kezdőnapnál a később esedékes választás nem számít; a szöveg nem állítja, hogy a választást megtartották
-  assert.equal(archiveOf(w, 'HUN')[0].note, VALID); assert.equal(archiveOf(w, 'HUN')[0].est, undefined); assert.equal(overdueVote('CHL', parseDay('2025-06-01')), null); assert.notEqual(overdueVote('CHL', start), null);
+  assert.equal(held, Object.keys(NOT_HELD).length); assert.ok(newer >= 3, `újabb, nem ellenőrizhető eredmény: ${newer}`);
+  // amíg a kezdőnapon még nem dokumentált, hogy a választást nem tartották meg, az általános megjegyzés áll: Haitiban a halasztás 2026. október 28-i
+  const early = parseDay('2026-09-20'), hti = startRow(w.countries.HTI, early); assert.match(hti.note!, /^elavult lehet: a betöltött adat szerint 2026\. augusztus/); assert.equal(hti.est, true); assert.match(moduleStatus('HTI', '2026-09-20').items.find((i) => i.k === 'result')!.text, /^Elavult lehet: /);
+  // Magyarország sora a 2026-os választás eredménye: nem elavult; korábbi kezdőnapnál a később esedékes választás nem számít; a bizonytalan szöveg nem állítja, hogy a választást megtartották
+  assert.equal(archiveOf(w, 'HUN')[0].note, VALID); assert.equal(archiveOf(w, 'HUN')[0].est, undefined); assert.equal(overdueVote('EGY', parseDay('2025-06-01')), null); assert.notEqual(overdueVote('EGY', start), null); assert.equal(overdueVote('CHL', start), null);
   for (const id of Object.keys(w.countries)) { const note = archiveOf(w, id)[0].note ?? ''; if (/^elavult lehet/.test(note)) assert.doesNotMatch(note, /választást tartottak|megtartották/, id); }
 });
 test('a levezetett kormányoldal becslésként jelölt: kézzel rögzített vagy keltezett kormányösszetétel nélkül a kezdő sor nem állít dokumentált kormányt', () => {
@@ -236,5 +239,13 @@ test('a levezetett kormányoldal becslésként jelölt: kézzel rögzített vagy
   // Magyarország sora a keltezett kezdőpont kormányát hordozza; az Egyesült Államoké és Oroszországé kézzel rögzített
   for (const id of ['HUN', 'USA', 'RUS']) assert.equal(archiveOf(w, id)[0].govEst, undefined, id);
   // a jelölés addig áll, amíg a kezdőnapi kormány van hivatalban, és nem volt szimulált választás
-  const c = w.countries.CHL; assert.equal(govEstimated(w, c), true); const no = c.govNo; c.govNo = no + 1; assert.equal(govEstimated(w, c), false); c.govNo = no; const le = c.lastElection; c.lastElection = w.start + 10; assert.equal(govEstimated(w, c), false); c.lastElection = le;
+  const c = w.countries.EGY; assert.equal(govEstimated(w, c), true); const no = c.govNo; c.govNo = no + 1; assert.equal(govEstimated(w, c), false); c.govNo = no; const le = c.lastElection; c.lastElection = w.start + 10; assert.equal(govEstimated(w, c), false); c.lastElection = le;
+});
+test('az országadatok forrásolt javításai mind érvényesülnek: a forrás a rögzített régi értéket tartalmazza, minden sornak van oka és forrása', () => {
+  const raw = new Map((JSON.parse(fs.readFileSync(new URL('../data/world/countries.json', import.meta.url), 'utf8')).rows as { id: string }[]).map((r) => [r.id, r as unknown as Record<string, unknown>])), at = (o: unknown, f: string): unknown => f.split('.').reduce<unknown>((x, k) => (x as Record<string, unknown> | null | undefined)?.[k], o) ?? null;
+  assert.ok(CORRECTIONS.length >= 60); assert.equal(FIXED, CORRECTIONS.length, 'a megváltozott forrás miatt felül kell vizsgálni a data/world/corrections.json sorait'); assert.equal(new Set(CORRECTIONS.map((x) => `${x.id}/${x.field}`)).size, CORRECTIONS.length);
+  for (const x of CORRECTIONS) { assert.deepEqual(at(raw.get(x.id), x.field), x.was, `${x.id} ${x.field}: a letöltött fájl érintetlen`); assert.deepEqual(at(ROW.get(x.id), x.field), x.now, `${x.id} ${x.field}`); assert.ok(x.why.length > 10 && /^(parline:([A-Z]{2}-[LU]C01-E\d{8}|chambers\/[A-Z]{2}-[LU]C01)|factbook:|számítás:)/.test(x.src), `${x.id} ${x.field}: ${x.src}`); }
+  // sorszámként bekerült dátum nem marad, és egyik kamara sem a másik választási napját viseli
+  for (const r of COUNTRIES) for (const c of [r.lower, r.upper]) assert.doesNotMatch(c?.last ?? '', /^\d{5}$/, r.id);
+  for (const id of ['BIH', 'CMR', 'COD', 'COG', 'FRA', 'GAB', 'IRL', 'JPN', 'LSO', 'MDG', 'OMN', 'UZB', 'ZAF']) { const old = raw.get(id)!; assert.notEqual(ROW.get(id)!.lower!.last, at(old, 'lower.last'), id); assert.notEqual(ROW.get(id)!.upper!.last, at(old, 'upper.last'), id); }
 });

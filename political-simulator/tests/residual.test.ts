@@ -19,7 +19,7 @@ test('a kezdőnapon minden gyűjtősor meg van jelölve, egyik sem kormányoz, �
   const w = newGame({ seed: 'gyujto-1', mode: 'observer', country: 'TUN' }); for (let d = 0; d < 40; d++) tick(w); let k = 0;
   for (const c of Object.values(w.countries)) { assert.ok(c.parties.some((p) => !isResidual(p)), `${c.id}: van legalább egy párt`);
     for (const p of c.parties) if (isResidual(p)) { k++; assert.equal(p.rest, 1, c.id + p.name); assert.ok(!p.inGov && !p.ideo && !p.leader && !p.fac?.length, `${c.id} ${p.name}`); } }
-  assert.ok(k > 120, String(k)); assert.equal(two(w).length, 35);
+  assert.ok(k > 120, String(k)); assert.equal(two(w).length, 32); /* pártadat nélküli országok; Banglades, Guinea és Venezuela 2027 januárjától pártsorokkal áll */
   for (const p of w.nation.parties) if (isResidual(p)) assert.ok(!p.leader && !p.factions.length && !p.ideo && !p.pledges.length, p.name);
 });
 test('könnyű modell: a legnagyobb gyűjtősor sem alakít kormányt, nem lép be, és elnököt sem ad', () => {

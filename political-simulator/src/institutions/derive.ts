@@ -18,7 +18,7 @@ export const RULES: Record<string, Rule> = {
 };
 
 /** A törvényhozás (alsóház) magyar neve: ahol van meghonosodott név, azt használja, különben a típusnév fordítását. */
-const HOUSE: Record<string, string> = { HUN: 'Országgyűlés', DEU: 'Bundestag', AUT: 'Nemzeti Tanács', CHE: 'Nemzeti Tanács', SVK: 'Nemzeti Tanács', POL: 'Szejm', RUS: 'Állami Duma', DNK: 'Folketing', SWE: 'Riksdag', NOR: 'Storting', ISL: 'Althing', ISR: 'Kneszet', IND: 'Lok Szabha', IRL: 'Dáil', GBR: 'Alsóház', CAN: 'Alsóház', FRA: 'Nemzetgyűlés', KOR: 'Nemzetgyűlés', VNM: 'Nemzetgyűlés', BGR: 'Nemzetgyűlés', SRB: 'Nemzetgyűlés', SVN: 'Nemzetgyűlés', NLD: 'Második Kamara', UKR: 'Legfelsőbb Rada', TUR: 'Nagy Nemzetgyűlés', HRV: 'Szábor', LVA: 'Saeima', LTU: 'Szejmasz', EST: 'Riigikogu', PRT: 'Köztársasági Gyűlés', CHN: 'Országos Népi Gyűlés', PRK: 'Legfelsőbb Népi Gyűlés', CUB: 'Nemzetgyűlés', IRN: 'Medzslisz' };
+const HOUSE: Record<string, string> = { HUN: 'Országgyűlés', KAZ: 'Kurultaj', DEU: 'Bundestag', AUT: 'Nemzeti Tanács', CHE: 'Nemzeti Tanács', SVK: 'Nemzeti Tanács', POL: 'Szejm', RUS: 'Állami Duma', DNK: 'Folketing', SWE: 'Riksdag', NOR: 'Storting', ISL: 'Althing', ISR: 'Kneszet', IND: 'Lok Szabha', IRL: 'Dáil', GBR: 'Alsóház', CAN: 'Alsóház', FRA: 'Nemzetgyűlés', KOR: 'Nemzetgyűlés', VNM: 'Nemzetgyűlés', BGR: 'Nemzetgyűlés', SRB: 'Nemzetgyűlés', SVN: 'Nemzetgyűlés', NLD: 'Második Kamara', UKR: 'Legfelsőbb Rada', TUR: 'Nagy Nemzetgyűlés', HRV: 'Szábor', LVA: 'Saeima', LTU: 'Szejmasz', EST: 'Riigikogu', PRT: 'Köztársasági Gyűlés', CHN: 'Országos Népi Gyűlés', PRK: 'Legfelsőbb Népi Gyűlés', CUB: 'Nemzetgyűlés', IRN: 'Medzslisz' };
 export const houseName = (id: string, en: string): string => HOUSE[id] ?? (/National Assembly|National People|Assembly of People/.test(en) ? 'Nemzetgyűlés' : /National Council/.test(en) ? 'Nemzeti Tanács' : /Shura/.test(en) ? 'Súra Tanács' : /Legislative Assembly/.test(en) ? 'Törvényhozó Gyűlés' : /Representatives|Deputies|House of|Legislative Chamber|Delegates/.test(en) ? 'Képviselőház' : 'Parlament');
 /** államfői megbízatás hónapban, ahol nem öt év */
 /** az államfői megbízatás hossza és a megbízatások megengedett száma országonként (másodlagos forrás: data/world/head-terms.json, készíti a tools/data/head-terms.mjs); ahol nincs adat, a játék általános szabálya érvényes (5 év, két megbízatás: modellfeltevés) */
@@ -42,14 +42,14 @@ export const moduleSpec = (spec: InstitutionSpec, id: string): InstitutionSpec =
 export function deriveInstitutions(r: CountryRow): InstitutionSpec { return withModule(deriveBase(r), r.id); }
 function deriveBase(r: CountryRow): InstitutionSpec {
   const sys = (r.sys === 'other' ? 'parliamentary' : r.sys) as SystemKind;
-  const kn = KNOWN[r.id], seats = Math.max(9, kn?.doc ? kn.rows.reduce((a, p) => a + p[2], 0) : r.lower?.seats ?? 100), term = Math.min(6, Math.max(2, r.lower?.term ?? 4)) * 12;
+  const kn = KNOWN[r.id], seats = Math.max(9, kn?.doc ? kn.rows.reduce((a, p) => a + p[2], 0) : r.lower?.seats ?? 100), term = Math.min(7, Math.max(2, r.lower?.term ?? 4)) * 12;
   const how = r.lower?.how ?? '', es = r.lower?.sys ?? '';
   const elected = sys !== 'absolute' && sys !== 'transitional' && !!r.lower && !/^\(all (appointed|indirectly)/.test(how);
   let rule = RULES[r.id];
   if (!rule) {
     if (!elected) rule = ['none', 0, 'dhondt'];
     else if (/proportional/.test(es)) rule = ['pr', 0.04, 'dhondt'];
-    else if (/mixed/.test(es)) rule = ['parallel', 0.05, 'hare', Math.round(seats / 2)];
+    else if (/mixed/.test(es)) rule = ['parallel', 0.05, 'hare', r.lower?.smc ?? Math.round(seats / 2)];
     else rule = ['fptp', 0, 'dhondt'];
   }
   const smc = rule[0] === 'fptp' || rule[0] === 'tworound' || rule[0] === 'irv' ? seats : rule[0] === 'pr' || rule[0] === 'pr_regional' || rule[0] === 'none' ? 0 : Math.min(seats, rule[3] ?? Math.round(seats / 2));

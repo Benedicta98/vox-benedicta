@@ -1,5 +1,6 @@
 // Országadatok: CIA World Factbook (factbook.json tükör, közkincs) → data/world/countries.json
 // Minden mutató mellett ott van az évszáma; a hiányzó értéket null jelzi, sosem találunk ki adatot.
+// A kivonat ismert hibáinak forrásolt javításai külön állnak (data/world/corrections.json), a program a betöltéskor alkalmazza őket: ezt a fájlt újra lehet futtatni, a javítások nem vesznek el.
 // Használat: node tools/data/countries.mjs <factbook.json klón> <meta.json a geo lépésből>
 import fs from 'node:fs';
 import path from 'node:path';

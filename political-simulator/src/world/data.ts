@@ -1,12 +1,13 @@
 /** Beépített, verziózott adatcsomagok betöltése. */
 import countriesJson from '../../data/world/countries.json' with { type: 'json' };
+import fixJson from '../../data/world/corrections.json' with { type: 'json' };
 import citiesJson from '../../data/geo/cities.json' with { type: 'json' };
 import vdemJson from '../../data/world/vdem.json' with { type: 'json' };
 import vpartyJson from '../../data/world/vparty.json' with { type: 'json' };
 import partysysJson from '../../data/world/partysys.json' with { type: 'json' };
 import worldGeo from '../../data/geo/world.json' with { type: 'json' };
 
-export interface ChamberRow { name: string; seats: number | null; how: string; sys: string; term: number | null; last: string; next: string; parties: [string, string, number][] }
+export interface ChamberRow { name: string; seats: number | null; how: string; sys: string; term: number | null; last: string; next: string; /** a következő választás hivatalosan várható ideje, ahol a számított nap ettől nyilvánvalóan eltérne (corrections.json) */ due?: string; /** az egyéni helyek száma vegyes rendszerben, ahol ismert (corrections.json) */ smc?: number; parties: [string, string, number][] }
 type YV = [number | null, number] | null;
 export interface CountryRow {
   id: string; iso2: string | null; hu: string; en: string; cont: string; sub: string; lon: number; lat: number; rank: number; sov: number; sovOf?: string; type?: string;
@@ -20,6 +21,17 @@ export const COUNTRY_META = { source: countriesJson.source, url: countriesJson.u
 export const COUNTRIES = countriesJson.rows as unknown as CountryRow[];
 for (const [id, hu] of Object.entries({ TWN: 'Tajvan', USA: 'Egyesült Államok', SWZ: 'Eszvatini', GBR: 'Egyesült Királyság' })) { const r = COUNTRIES.find((x) => x.id === id); if (r) r.hu = hu; }
 export const ROW = new Map(COUNTRIES.map((r) => [r.id, r]));
+/**
+ * Forrásolt javítások az országadatokhoz (data/world/corrections.json): felcserélt kamaradátumok, sorszámként bekerült dátumok, megváltozott kamarák, hivatalosan várható következő választás.
+ * A letöltött kivonat érintetlen marad. Egy javítás csak akkor lép életbe, ha a mező a forrásban a rögzített régi értéken áll; az alkalmazott sorok száma a `FIXED`.
+ */
+export interface Correction { id: string; field: string; was: unknown; now: unknown; why: string; src: string }
+export const CORRECTIONS = fixJson.rows as unknown as Correction[];
+export let FIXED = 0;
+for (const x of CORRECTIONS) {
+  const path = x.field.split('.'), key = path.pop()!; let o = ROW.get(x.id) as unknown as Record<string, unknown> | null | undefined; for (const k of path) o = o?.[k] as Record<string, unknown> | null | undefined;
+  if (o && JSON.stringify(o[key] ?? null) === JSON.stringify(x.was)) { o[key] = structuredClone(x.now); FIXED++; }
+}
 /** V-Dem országos idősorok (intézményi mutatók 0–100, évente y0…y1) és V-Party pártprofilok; forrás és licenc a fájlok fejében. */
 export const VDEM = vdemJson as unknown as { source: string; url: string; license: string; cite: string; retrieved: string; vars: Record<string, string>; y0: number; y1: number; rows: Record<string, Record<string, (number | null)[]>> };
 export interface VPartyEntry { n: string; t: (number | null)[][] }

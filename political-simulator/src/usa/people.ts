@@ -561,6 +561,8 @@ function referenced(w: World): Set<Pid> {
   // a képviselőházi, szenátusi, küldötti, városvezetői és tagállami tisztségviselői helyeken csak a betöltő azonosítója áll; akinek tisztsége van (`of`), azt a ritkítás eleve nem érinti
   const F = us.fed as unknown as Record<string, unknown>; for (const k of Object.keys(F)) if (k !== 'hou' && k !== 'sen' && k !== 'del') scan(F[k]);
   scan(us.nx); scan(us.par); scan(us.evo); scan(e.races); scan(e.nom); scan(e.ec); scan(us.cty.h); scan(us.loc.h); scan(w.player?.us);
+  // a lezárult választási ciklusok összesítője megnevezi az elnökválasztás győztesét: a neve a tárból jön, ezért a személy megmarad (ciklusonként egy fő)
+  for (const c of e.hist) if (c.pw) s.add(c.pw);
   for (const u of us.st) { scan(u.bm); for (const c of u.leg) { scan(c.h); scan(c.lead); scan(c.nx?.h); } }
   return s;
 }

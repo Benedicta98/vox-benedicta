@@ -4,6 +4,7 @@
  * Kimenet: data/people/hu.json (magyar képviselők, kormánytagok, államfők, pártelnökök) és data/people/world.json (állam- és kormányfők).
  * Csak dokumentált tényt ment: név, születési dátum, tisztség és annak ideje. Tulajdonságot, értékelést nem.
  */
+import { applyManual } from './world-manual.mjs';
 import fs from 'node:fs';
 import { sparql, chunks, cached, LABEL } from './wikidata.mjs';
 
@@ -138,6 +139,8 @@ const ACTING = [
   ['SRB', 'hos', '2026-11-19', 'a Nemzetgyűlés elnökeként; az elnökválasztást 2026. december 27-re írták ki', 'https://n1info.rs/english/news/serbian-parliament-speaker-cupic-calls-presidential-election-for-december-27/'],
 ];
 for (const [iso, k, s, note, src] of ACTING) { const r = (offices[iso] ?? []).find((x) => x[0] === k && x[2] === s); if (r) r[4] = { act: 1, note, src }; else console.warn('ügyvivő bejegyzés nem található:', iso, k, s); }
+// kézi, forrásolt javítások (késő vagy hiányzó Wikidata-állítások)
+applyManual(offices, W);
 const used = new Set(Object.values(offices).flat().map((r) => r[1]));
 fs.writeFileSync('data/people/world.json', JSON.stringify({ status: 'documented', source: 'Wikidata (CC0): államfő (P35) és kormányfő (P6) állítások kezdő- és záródátummal', url: 'https://www.wikidata.org', retrieved: today, offices, people: [...W.values()].filter((p) => used.has(p.q)).sort((a, b) => a.q.localeCompare(b.q)) }));
 console.log('világ: országok', Object.keys(offices).length, '| személyek', used.size, '| képpel', [...W.values()].filter((p) => used.has(p.q) && p.img).length, '|', Math.round(fs.statSync('data/people/world.json').size / 1024), 'KB');
