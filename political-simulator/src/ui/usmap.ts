@@ -185,9 +185,9 @@ export class UsMap {
       }
     };
     const q = s.P; if (q && s.pts.length) {
-      // a pontok elsőbbséget kapnak: a felirat a pont fölé vagy alá kerül
-      for (const i of s.pts) { const x = this.sx(q.x[i]), y = this.sy(q.y[i]), r = this.pr(i); if (x > 0 && y > 0 && x < this.W && y < this.H) used.push([x - r, y - r, x + r, y + r]); }
-      let m = 0; for (const i of s.pts) { if (++m > 260) break; const x = this.sx(q.x[i]), y = this.sy(q.y[i]), before = n; const z = q.pop[i] > 1e5 ? 12.5 : 11.5, w = q.pop[i] > 1e5 ? 620 : 500; put(q.n[i], x, y - this.pr(i) - z / 2 - 3, z, w, Infinity); if (n === before) put(q.n[i], x, y + this.pr(i) + z / 2 + 3, z, w, Infinity); }
+      // a települések népesség szerint csökkenő sorrendben állnak: a felirat a pont fölé vagy alá kerül, és csak a nála nagyobb települések pontja és a már kitett feliratok zárják ki –
+      // a kisebb szomszédok pontjai nem, különben a nagyvárosok maradnának felirat nélkül az elővárosaik miatt
+      let m = 0; for (const i of s.pts) { const x = this.sx(q.x[i]), y = this.sy(q.y[i]), before = n, r0 = this.pr(i); if (x > 0 && y > 0 && x < this.W && y < this.H) used.push([x - r0, y - r0, x + r0, y + r0]); if (++m > 260) continue; const z = q.pop[i] > 1e5 ? 12.5 : 11.5, w = q.pop[i] > 1e5 ? 620 : 500; put(q.n[i], x, y - this.pr(i) - z / 2 - 3, z, w, Infinity); if (n === before) put(q.n[i], x, y + this.pr(i) + z / 2 + 3, z, w, Infinity); }
     }
     if (s.S === s.states) units(s.S, this.geo!.box, -1); else if (s.parent < 0) units(s.states, this.stGeo!.box, -1); else if (!s.pts.length) units(s.S, this.geo!.box, -1);
   }
