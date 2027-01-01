@@ -10,3 +10,8 @@ const EN: Record<string, string> = {
 };
 let lang: Lang = 'hu'; export const setLang = (l: Lang): void => { lang = l; }; export const getLang = (): Lang => lang;
 export const t = (s: string): string => (lang === 'en' ? EN[s] ?? s : s);
+/**
+ * Kétnyelvű szöveg a hívás helyén: a magyar az alap, az angol közvetlenül mellette áll. Paraméteres mondatnál mindkét változat saját sablon:
+ * a magyar ragozó és névelőző segédek csak a magyar változatban szerepelnek, az angol a nyers értékekből épül. Magyar nyelven a kimenet változatlan.
+ */
+export const L = (hu: string, en: string): string => (lang === 'en' ? en : hu);

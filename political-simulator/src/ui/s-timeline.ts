@@ -50,7 +50,7 @@ function partyLanes(a: App): Child {
       const how = `${esc(P.name)}<br>${born.has(P.id) ? `${par ? `kivált: ${esc(par.p.short)}, ` : 'alakult: '}${fmtDate(r.from, 'hu', true)}` : `alapítva: ${P.founded}`}${P.active ? `<br>támogatottság: ${pct(n.support[P.id] ?? 0)}` : `<br>${tgt ? `beolvadt: ${esc(tgt.p.short)}` : 'megszűnt'}, ${fmtDate(r.to, 'hu', true)}`}`;
       return h('g', { key: P.id, style: 'cursor:pointer', onclick: () => a.go('party', { partySel: P.id }), ...hover(() => how) },
         h('rect', { x: 0, y: y - rh / 2, width: W, height: rh, fill: 'transparent' }),
-        h('text', { x: L - 8, y: y + 4, 'text-anchor': 'end', 'font-size': 11, fill: P.active ? 'var(--tx)' : 'var(--dim)' }, P.short.length > 18 ? P.short.slice(0, 17) + '…' : P.short),
+        h('text', { x: L - 8, y: y + 4, 'text-anchor': 'end', 'font-size': 11, fill: P.active ? 'var(--ink)' : 'var(--dim)' }, P.short.length > 18 ? P.short.slice(0, 17) + '…' : P.short),
         par ? h('line', { x1, x2: x1, y1: yOf(par.p.id), y2: y, stroke: P.color, 'stroke-width': 2, opacity: 0.55 }) : null,
         tgt ? h('line', { x1: x2, x2, y1: y, y2: yOf(tgt.p.id), stroke: P.color, 'stroke-width': 2, opacity: 0.55, 'stroke-dasharray': '3 2' }) : null,
         h('rect', { x: x1, y: y - 4, width: x2 - x1, height: 8, rx: 4, fill: P.color, opacity: P.active ? 1 : 0.55 }),

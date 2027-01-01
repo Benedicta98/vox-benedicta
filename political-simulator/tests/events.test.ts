@@ -1,5 +1,5 @@
 import { test } from 'node:test'; import assert from 'node:assert/strict';
-import { newGame } from '../src/game/newgame.ts'; import { tick } from '../src/game/tick.ts'; import { rag, the, translative, inCountry, fixArt } from '../src/i18n/hungarian.ts';
+import { newGame } from '../src/game/newgame.ts'; import { tick } from '../src/game/tick.ts'; import { rag, the, translative, inCountry, fixArt, shortName } from '../src/i18n/hungarian.ts';
 
 for (const seed of ['var', 'var2', 'var3']) test(`eseményváltozatosság (${seed}): 20 év alatt sokféle szál, kevés ismétlődő cím, ok-okozati láncok`, () => {
   const w = newGame({ seed, mode: 'observer', country: 'HUN' }), titles: string[] = [], kinds: Record<string, number> = {}; let last = 0, child = 0, tot = 0; const seen = new Set<string>();
@@ -13,5 +13,6 @@ for (const seed of ['var', 'var2', 'var3']) test(`eseményváltozatosság (${see
 });
 test('magyar toldalékok', () => {
   /* betűzve ejtett jelek és rövidítések névelője a betű neve szerint */ for (const [x, t] of [['R', 'az'], ['R jelölt', 'az'], ['S', 'az'], ['M1', 'az'], ['D', 'a'], ['MSZP', 'az'], ['NATO', 'a'], ['Fidesz', 'a'], ['Mi Hazánk', 'a'], ['Nemzeti Párt', 'a'], ['Republikánus Párt', 'a']] as const) assert.equal(the(x), t, x);
+  /* új párt rövid neve nem végződhet kötőszóra */ for (const [x, t] of [['Bér és Nyugdíj Mozgalom', 'Bér és Nyugdíj'], ['Rend és Biztonság Pártja', 'Rend és Biztonság'], ['Új Lendület', 'Új Lendület'], ['Zöld Jövő Szövetség', 'Zöld Jövő'], ['Haladás', 'Haladás'], ['Munka és', 'Munka és']] as const) assert.equal(shortName(x), t, x);
   assert.equal(rag('Debrecen', 'ban'), 'Debrecenben'); assert.equal(rag('Franciaország', 'val'), 'Franciaországgal'); assert.equal(rag('Fidesz', 'val'), 'Fidesszel'); assert.equal(rag('Tisza', 't'), 'Tiszát'); assert.equal(translative('miniszterelnök'), 'miniszterelnökké'); assert.equal(translative('kancellár'), 'kancellárrá'); assert.equal(the('5'), 'az'); assert.equal(the('informatika'), 'az'); assert.equal(inCountry('Fülöp-szigetek'), 'a Fülöp-szigeteken'); assert.equal(inCountry('Egyesült Államok'), 'az Egyesült Államokban'); assert.equal(fixArt('Ez a informatikai munka'), 'Ez az informatikai munka');
 });

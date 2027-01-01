@@ -18,6 +18,16 @@ test('a választási éjszaka nem ismétel, és a futószalag nem árulja el az 
   for (const seed of ['ej1', 'ej2', 'ej3']) { const w = newGame({ seed, mode: 'observer', country: 'HUN', scenario: 'hu-2026-01' } as NewGame), day = w.countries.HUN.nextElection; while (w.day <= day) tick(w); const e = w.nation.elections.filter((x) => x.kind === 'parliament').at(-1)!; assert.ok(e.simulated); const D = new NightDesk(w, e), seen: string[] = []; let t = 0; for (let i = 0; i < 120; i++) { const l = D.next(Math.min(1, t)); if (!l) break; seen.push(l.text); assert.ok(!/undefined|NaN/.test(l.text), l.text); t += (l.text.length / 14 + 0.6) / 150; }
     assert.ok(seen.length > 12); assert.equal(new Set(seen).size, seen.length); const names = w.nation.news.filter((x) => x.day >= e.day).map((x) => x.title); for (const x of tickerOf(w, 9, e.day)) assert.ok(!names.includes(x), x); }
 });
+test('a választási éjszaka töltelékmondatai valós személyről semmit nem állítanak, és a neve alatt nem jelenik meg idézetkártya', () => {
+  const w = newGame({ seed: 'ej-tolt', mode: 'observer', country: 'HUN', scenario: 'hu-2026-01' } as NewGame), day = w.countries.HUN.nextElection; while (w.day <= day) tick(w);
+  const e = w.nation.elections.filter((x) => x.kind === 'parliament').at(-1)!, D = new NightDesk(w, e), F = D as unknown as { filler(c: number, counted: number): { text: string; g?: { k: string; name?: string } } };
+  const real = Object.values(w.nation.actors).filter((a) => a.q).map((a) => a.name); assert.ok(real.length > 5, 'a kiinduló világban vannak valós személyek');
+  let party = 0; for (let i = 0; i < 40; i++) { const l = F.filler(0.05 + i * 0.01, 0.05 + i * 0.01); if (/vágott neki a választásnak/.test(l.text)) party++;
+    assert.ok(!/képernyő előtt ül/.test(l.text), l.text);
+    if (l.g?.k === 'quote') assert.ok(!real.includes(l.g.name ?? ''), `idézetkártya valós személy neve alatt: ${l.g.name}`);
+    /* pártról szóló töltelékmondatban valós személy neve nem szerepel */ if (/vágott neki a választásnak/.test(l.text)) for (const nm of real) assert.ok(!l.text.includes(nm), `${nm}: ${l.text}`); }
+  assert.ok(party >= 2, `pártról szóló töltelékmondatok: ${party}`);
+});
 test('beszédszintézis: véges, nem torzít, a száj a hanggal együtt mozog', () => {
   const s = synth('Jó estét kívánok! A kormánypártok többsége tizenkét fő.', voiceOf(7, 1, 44)); let mx = 0, e = 0; for (const x of s.pcm) { assert.ok(Number.isFinite(x)); mx = Math.max(mx, Math.abs(x)); e += x * x; } assert.ok(mx <= 1 && mx > 0.15); assert.ok(Math.sqrt(e / s.pcm.length) > 0.02); assert.ok(s.dur > 2 && s.dur < 9); assert.ok(Math.abs(s.pcm.length / s.rate - s.dur) < 0.6);
   const o = new Float32Array(4); let open = 0; for (let t = 0; t < s.dur; t += 0.05) { mouthAt(s, t, o); open = Math.max(open, o[0]); } assert.ok(open > 0.3); const q = silent('Jó estét kívánok!'); assert.ok(q.dur > 0.6 && q.dur < 4);
