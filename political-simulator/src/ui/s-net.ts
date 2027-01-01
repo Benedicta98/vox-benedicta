@@ -174,7 +174,7 @@ export function netHud(a: App): Child {
     lv === 'ppl' ? [li(h('i', { class: 'nk real' }), 'valós személy'), li(h('i', { class: 'nk fict' }), 'kitalált szereplő'), li(h('i', { class: 'nk party' }), 'párt')] : null,
     lv === 'world' ? [li(h('i', { class: 'nk dv', style: `background:linear-gradient(90deg,${relColor(-75, light)},${relColor(0, light)},${relColor(75, light)})` }), 'az ország színe: viszony az országunkhoz (rossz – semleges – jó)'), li(h('i', { class: 'nk org' }), 'nemzetközi szervezet')] : null,
     lv === 'party' ? li(h('i', { class: 'nk party' }), 'a kör mérete: mandátumok száma') : null);
-  return h('div', { class: `net${drag?.moved ? ' drag' : ''}${z.k > 1 ? ' zoomed' : ''}`, key: 'net', onpointerdown: down, onpointermove: move, onpointerup: up, onpointercancel: up, onpointerleave: (ev: PointerEvent) => { if (ev.pointerType !== 'touch') up(ev); },
+  return h('div', { class: `net${drag?.moved ? ' drag' : ''}${z.k > 1 ? ' zoomed' : ''}`, key: 'net', 'data-cover': '', onpointerdown: down, onpointermove: move, onpointerup: up, onpointercancel: up, onpointerleave: (ev: PointerEvent) => { if (ev.pointerType !== 'touch') up(ev); },
     onwheel: (ev: WheelEvent) => { ev.preventDefault(); const r = rect(ev); setZoom(a, lv, zoomOf(a, lv).k * Math.exp(-ev.deltaY * 0.0016), ev.clientX - r.left, ev.clientY - r.top, W, H, narrow); },
     onclick: () => { if (!swallow && selId) a.set(`net.sel.${lv}`, ''); } },
     h('svg', { class: 'ne', width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': `Kapcsolati háló: ${g.nodes.length} csomópont, ${g.edges.length} kapcsolat. A teljes lista a panel táblázatában olvasható.` }, edges),

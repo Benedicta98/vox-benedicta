@@ -336,7 +336,7 @@ szimuláció tényleges állapotából táplálkozik; ahol a motornak nincs adat
 | Választási élmény: a végeredmény egységenkénti bemutatása, választási központ, koalíciószámoló | Kész, minden játszott országban |
 | Amerikai választási éjszaka (tagállamok, megyék, elektori sáv, kamarák, összevetés a dokumentált évekkel) | Kész; régebbi éjszakák csak részben játszhatók vissza |
 | Felület: mozgás- és szövegméret-beállítás, külön 3D-kapcsoló, kis képernyő és nagyítás, kontraszt | Kész |
-| Teljesítmény: rejtett rajzolás leállítása, ritkább automatikus mentés, minőségszabályzó, elveszett 3D-környezet | Folyamatban |
+| Teljesítmény: rejtett rajzolás leállítása, ritkább automatikus mentés, minőségszabályzó, elveszett 3D-környezet | Kész (valódi eszközön még nem mérve) |
 | Meridián TV: képkivágás, jelölések, színház mód, kormányváltás-műsor, rendkívüli sáv, földgömbös világösszefoglaló, látványos évösszefoglaló | Kész (magyar nyelven) |
 | Személyi adatlapok: egységes lap karrier-idővonallal, külföldi vezetőknek is; valós személyek semleges alakja | Kész; a név nélküli statiszták semleges változata hátravan |
 | Intézményi 3D-jelenetek: valódi szavazást lejátszó ülésterem, kormányülés, csúcstalálkozó, tárgyalás, önkormányzati ülés, eseményjelenetek | Hiányzik (következő csomag) |

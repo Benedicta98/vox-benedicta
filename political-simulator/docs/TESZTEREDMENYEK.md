@@ -1012,6 +1012,39 @@ rövidül („és további 6 tárca”). Az évkönyv idősávján az egymáshoz
 (a listában a pontos dátum áll). Hang, valódi grafikus kártya és telefon nem lett kipróbálva. A csomag 45 KB-tal
 növelte az oldalt (a tervezett 40 helyett).
 
+### Teljesítmény: rejtett munka, mentés, minőségszabályzó, elveszett 3D-környezet
+
+- **Nincs rejtett rajzolás.** Ha a 3D-színpadot síktérkép, teljes képernyős réteg, hálózati vagy ideológiai térkép,
+  választási tábla vagy teljes képernyős tévéábra takarja, a 3D nem rajzol.
+- **Ritkább automatikus mentés gyors futásnál:** legfeljebb félpercenként, ezen felül minden országos választás után,
+  hosszabb (60 napnál hosszabb) futás megállításakor és amikor az oldal a háttérbe kerül. A tömörítés háttérszálon fut.
+- **Minőségszabályzó:** csak a rajzolás költségét méri, a szimulációét nem; az eszköz szerint választ kezdő fokozatot;
+  az „ultra” mostantól valóban különbözik a „magas”-tól.
+- **Elveszett 3D-környezet** (telefonon a háttérbe tett alkalmazásnál gyakori): a megjelenítő újraépül, és ugyanoda tér
+  vissza; a tévéműsor ugyanannál a mondatnál folytatódik.
+- **Mérőeszközök a tárolóban:** `tools/perf-ui.mjs` (indulás, rejtett munka, sebesség, mentés, jelenetek, elveszett
+  környezet; két buildet felváltva mér), `tools/size.mjs` (méret fajtánként, 13,5 millió bájtos határral),
+  `tests/layers.test.ts` (motorfájl nem hivatkozhat a megjelenítőre).
+
+| Mérés (szoftveres megjelenítő, csak az arány számít) | Előtte | Utána |
+|---|---|---|
+| Rajzolási hívás másodpercenként, amerikai térkép, legnagyobb sebesség | 36,8 | 0 |
+| Szimulált nap másodpercenként, játszott Egyesült Államok, térkép | 55,7 | 230,2 (4,1-szeres) |
+| 10 év futás alapértelmezett mentéssel a mentés nélkülihez képest | 2,0-szeres | nincs mérhető többlet |
+| Indulás kész állapotig, alacsony minőség | 1 | 0,53 |
+| Első terem megnyitása | 1 | 1,00 (processzoridő 1,04) |
+
+| Ellenőrzés | Eredmény |
+|---|---|
+| Az ügynök mérése: a szimuláció eredménye | 10 év után bitre azonos (Magyarország; az amerikai modellel; játszott Egyesült Államok) |
+| A vezető futása az összefésült fán | `layers`, `adapt`, `globe`, `mapfeed`, `ui-blocks`: 55 teszt; `usa-golden`: 9 – mind átmegy, változatlan minták |
+| A vezető saját menete | elveszett, majd visszaállított 3D-környezet a földgömbön: az eseményívek is visszatérnek; a Világtükör földgömbös betétje teljes és kikapcsolt mozgásnál (kikapcsolva 0 rajzolás nyugalomban), az adás végén a kijelölés visszaáll; 0 konzolhiba |
+
+**Ismert korlátok.** Gyors futásnál kevesebb automatikus visszaállítási pont marad (10 évre 3 a korábbi 41 helyett).
+A fedetlen domborzati földgömb a legnagyobb sebességen tovább rajzol, mert a fény a dátumot követi. Alacsony
+minőségen induló oldal a földfelszín kisebb textúráját az újratöltésig megtartja. Valódi grafikus kártyán és telefonon
+semmi nem lett mérve.
+
 ## Kimenetelek szórása
 
 `node tools/montecarlo.ts HUN 30 12`, a 2027. januári kiindulópontból, játékos nélkül.

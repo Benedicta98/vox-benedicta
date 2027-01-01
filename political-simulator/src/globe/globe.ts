@@ -28,7 +28,8 @@ const SLOW_MS = 110, SLOW_REST = 60000;
 export class Globe extends GlobeCamera {
   readonly r: Renderer; private gl: GL; private surface: Surface; private lines: LineLayer; private sky: Sky; private markers: Markers; private arcs: ArcLayer; private columns: ColumnLayer; ready = false;
   themeK = 0; themeGoal = 0; clouds = true; oevk = false; hoverRange: [number, number] = [-9, -9]; selCountry: string | null = null;
-  pings: Ping[] = []; /** a színpad képkocka-feltétele olvassa; az ívek állók, ezért mindig üres */ readonly links: never[] = []; /** lassú forgás, fok másodpercenként (csak teljes mozgásbeállításnál érvényesül) */ spin = 0; dim = 0.62; /** a játszma országa: térképstílusban ez a kiemelt terület, ha nincs más kijelölve */ home: string | null = null;
+  pings: Ping[] = []; /** lassú forgás, fok másodpercenként (csak teljes mozgásbeállításnál érvényesül) */ spin = 0; dim = 0.62; /** a játszma országa: térképstílusban ez a kiemelt terület, ha nincs más kijelölve */ home: string | null = null;
+  /** a legutóbb átadott ívek és oszlopok: a 3D-környezet elvesztése után az új földgömb ezekből áll helyre */ private arcList: Arc[] = []; private columnList: Column[] = [];
   readonly light = new Daylight(); private day = NaN; private flag = true; private idle = false; private seen = 0; private acc = 0; private gap = 30; private slowTill = 0; private air = 0; private tierWas = -1;
   constructor(r: Renderer) { super(); this.r = r; const gl = (this.gl = r.gl); this.surface = new Surface(gl, this.tier); this.lines = new LineLayer(gl); this.markers = new Markers(gl); this.arcs = new ArcLayer(gl); this.columns = new ColumnLayer(gl); this.sky = new Sky(gl); this.setDay(Date.now() / 864e5); }
   private get tier(): number { const q = this.r.q; return !q.ao ? 0 : q.msaa > 2 ? 2 : 1; }
@@ -44,6 +45,11 @@ export class Globe extends GlobeCamera {
     await step('Országhatárok, folyók, tavak', 0.7); this.surface.buildWater(); this.lines.build(); this.surface.buildDistricts(); this.lines.buildDistricts();
     await step('Városok', 0.9); this.markers.build(); this.ready = true; this.dirty = true;
   }
+  /** Egy korábbi földgömb állapotának átvétele (a 3D-környezet elvesztése után): nézet, fény, felhők, színezés módja, kijelölés. A régiók színét a hívó festi újra. */
+  adopt(o: Globe): void {
+    this.view = { ...o.view }; this.goal = { ...o.goal }; this.shift = [...o.shift]; this.sh = [...o.sh]; Object.assign(this.light, o.light); this.day = o.day; this.air = o.air;
+    this.themeK = o.themeK; this.themeGoal = o.themeGoal; this.clouds = o.clouds; this.oevk = o.oevk; this.dim = o.dim; this.home = o.home; this.spin = o.spin; this.pings = o.pings; this.setArcs(o.arcList); this.setColumns(o.columnList); this.select(o.selCountry);
+  }
   /** A szimulált nap (1970. január 1. óta): ebből következik a Nap deklinációja. Új képet csak akkor kér, ha a fény látszik és érdemben változott. */
   setDay(d: number): void { if (d === this.day) return; const first = Number.isNaN(this.day); this.day = d; if (first) this.light.reset(this.view.lon, this.view.lat, d); else if (this.nightK() > 0.02 && this.light.behind(d) > (this.tier ? 0.25 : 1)) this.dirty = true; }
   /** régiók (0…NREG−1) és körzetek (NREG+i) színe; null: domborzati nézet */
@@ -55,9 +61,9 @@ export class Globe extends GlobeCamera {
   }
   fly(lon: number, lat: number, dist: number): void { this.goal = { lon: this.view.lon + wrap(lon - this.view.lon), lat: Math.max(-85, Math.min(85, lat)), dist }; if (calm()) this.land(); else this.takeoff(); this.light.aim(lon, lat); this.spin = 0; this.dirty = true; }
   /** adatoszlopok (a teljes új készlet; üres: nincs) */
-  setColumns(l: Column[]): void { this.columns.set(l); this.dirty = true; }
+  setColumns(l: Column[]): void { this.columnList = l; this.columns.set(l); this.dirty = true; }
   /** eseményívek (a teljes új készlet) */
-  setArcs(l: Arc[]): void { this.arcs.set(l); this.dirty = true; }
+  setArcs(l: Arc[]): void { this.arcList = l; this.arcs.set(l); this.dirty = true; }
   /** egy ország határának egyszeri felvillanása */
   flash(c: string, color: V3): void { this.lines.flash(c, color); this.dirty = true; }
   /** egyszeri hullám egy friss esemény helyén */

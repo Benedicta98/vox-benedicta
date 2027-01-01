@@ -80,9 +80,9 @@ function drawZoom(): void {
   S.zoom.style.display = f && (!nar || noGlobe(a)) ? 'none' : '';
 }
 function syncFlat(a: App): void {
-  const on = isFlat(a), el = S.hud!; if (!on) { if (S.flat) S.flat.cv.style.display = 'none'; return; }
+  const on = isFlat(a), el = S.hud!; if (!on) { if (S.flat) { S.flat.cv.style.display = 'none'; delete S.flat.cv.dataset.cover; } return; }
   if (!S.flat) { const F = (S.flat = new FlatMap(L('A világ síktérképe a választott évben; az országok listája a Világ lapon', 'Flat map of the world in the chosen year; the list of countries is on the World tab'))); F.onPick = (c) => pick(c); F.onHover = (c, e) => tipOf(c, e); }
-  const F = S.flat; F.cv.style.display = ''; if (F.cv.parentElement !== el) el.prepend(F.cv); const cs = getComputedStyle(document.documentElement), v = (k: string, d: string): string => cs.getPropertyValue(k).trim() || d; F.sea = v('--stage', '#07090d'); F.ink = v('--ink', '#fff'); F.line = v('--p1', '#12161d');
+  const F = S.flat; F.cv.style.display = ''; F.cv.dataset.cover = ''; if (F.cv.parentElement !== el) el.prepend(F.cv); const cs = getComputedStyle(document.documentElement), v = (k: string, d: string): string => cs.getPropertyValue(k).trim() || d; F.sea = v('--stage', '#07090d'); F.ink = v('--ink', '#fff'); F.line = v('--p1', '#12161d');
   const r = el.getBoundingClientRect(); const foot = (S.scrub?.el.offsetHeight ?? 100) + 6, head = narrow() ? 4 : Math.max(10, r.height - foot - r.width * 0.44 - 12); /* széles színpadon a térkép alulra igazodik, a jelmagyarázat fölötte marad */
   if (!F.fit(r.width, r.height, [head, foot])) F.draw();
 }

@@ -167,7 +167,7 @@ export const permanentLabel = (C: Ctx): string => `${C.e.simulated ? L('SZIMULÁ
 export function board(a: App, inl = false): V | null {
   const e = electionOf(a); if (!e) return null; const C = ctxOf(a, e), { R } = C, el = document.getElementById('stage'), W = inl ? Math.min((document.getElementById('panel')?.clientWidth || innerWidth) - 32, 620) : el?.clientWidth ?? 760, H = inl ? 0 : (el?.clientHeight ?? 760), two = !inl && W > 480 && R.units.length > 0, mw = Math.round(inl ? W : two ? (W - 62) * (W > 620 ? 0.58 : 0.64) : W - 40), mh = inl ? Math.round(W * (R.units.length > 400 ? 1.15 : 0.82)) : two ? Math.max(200, H - (W > 1000 ? 400 : 455)) : Math.max(230, H - 560);
   const visual = R.total ? seatsView(C) : shareBars(C);
-  return h('div', { class: `els${inl ? ' inl' : ''}${two ? ' two' : ''}`, key: 'els', role: 'region', 'aria-label': L('Választási központ', 'Election centre') },
+  return h('div', { class: `els${inl ? ' inl' : ''}${two ? ' two' : ''}`, key: 'els', 'data-cover': inl ? null : '', role: 'region', 'aria-label': L('Választási központ', 'Election centre') },
     h('header', null, inl ? null : h('div', { class: 't' }, h('b', null, `${KINDS(e.kind)}, ${fmtDate(e.day, getLang())}`), origin(e), h('span', { class: 'sp' }), iconBtn('globe', L('Földgömb: a mostani térkép', 'Globe: the current map'), () => { stopPlay(a); a.ui['el.globe'] = true; a.ui.mapHome = true; a.ui.homeTheme = 'winner'; a.onScreen(); a.redraw(); })), h('p', { class: `lab ${e.simulated ? 'sim' : 'doc'}` }, permanentLabel(C))),
     h('div', { class: 'elg' }, h('section', { class: 'se', key: 'se' }, visual), R.units.length ? h('section', { class: 'ma', key: 'ma' }, unitsView(a, C, mw, mh)) : null),
     spotlight(a, C), R.units.length ? transport(a, C) : null);

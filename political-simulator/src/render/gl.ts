@@ -3,18 +3,22 @@ import type { M4, V3 } from './math.ts';
 export type GL = WebGL2RenderingContext;
 
 export class Prog {
-  readonly gl: GL; readonly p: WebGLProgram; private loc = new Map<string, WebGLUniformLocation | null>(); readonly name: string;
-  constructor(gl: GL, name: string, vs: string, fs: string, defs: string[] = []) {
-    this.gl = gl; this.name = name; const p = gl.createProgram()!, head = `#version 300 es\n${defs.map((d) => `#define ${d}`).join('\n')}\nprecision highp float; precision highp int; precision highp sampler2D; precision highp samplerCube; precision highp sampler3D; precision highp sampler2DArray; precision highp sampler2DArrayShadow;\n`;
-    const S: WebGLShader[] = [];
-    for (const [t, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]] as const) { const s = gl.createShader(t)!; gl.shaderSource(s, head + src); gl.compileShader(s); gl.attachShader(p, s); S.push(s); }
-    gl.linkProgram(p); this.p = p; this.shaders = S;
+  readonly gl: GL; p!: WebGLProgram; private loc = new Map<string, WebGLUniformLocation | null>(); readonly name: string; private src: [string, string] | null; private shaders: WebGLShader[] = []; private checked = false;
+  /** `lazy`: a fordítás csak a `start()` vagy az első `use()` hívásakor indul */
+  constructor(gl: GL, name: string, vs: string, fs: string, defs: string[] = [], lazy = false) {
+    const head = `#version 300 es\n${defs.map((d) => `#define ${d}`).join('\n')}\nprecision highp float; precision highp int; precision highp sampler2D; precision highp samplerCube; precision highp sampler3D; precision highp sampler2DArray; precision highp sampler2DArrayShadow;\n`;
+    this.gl = gl; this.name = name; this.src = [head + vs, head + fs]; if (!lazy) this.start();
   }
-  private shaders: WebGLShader[]; private checked = false;
+  /** A fordítás elindítása; nem vár az eredményre. */
+  start(): void {
+    const gl = this.gl, q = this.src; if (!q) return; this.src = null; const p = gl.createProgram()!;
+    for (const [t, src] of [[gl.VERTEX_SHADER, q[0]], [gl.FRAGMENT_SHADER, q[1]]] as const) { const s = gl.createShader(t)!; gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(p, s); this.shaders.push(s); }
+    gl.linkProgram(p); this.p = p;
+  }
   /** Az ellenőrzés az első használatkor fut, addig a meghajtó párhuzamosan fordíthat. */
   use(): this {
-    const gl = this.gl;
-    if (!this.checked) { this.checked = true; if (!gl.getProgramParameter(this.p, gl.LINK_STATUS)) { const l = this.shaders.map((s) => gl.getShaderInfoLog(s)).join('\n') + (gl.getProgramInfoLog(this.p) ?? ''); throw new Error(`Árnyaló (${this.name}): ${l}`); } }
+    const gl = this.gl; this.start();
+    if (!this.checked) { this.checked = true; if (!gl.getProgramParameter(this.p, gl.LINK_STATUS) && !gl.isContextLost()) { const l = this.shaders.map((s) => gl.getShaderInfoLog(s)).join('\n') + (gl.getProgramInfoLog(this.p) ?? ''); throw new Error(`Árnyaló (${this.name}): ${l}`); } }
     gl.useProgram(this.p); return this;
   }
   private l(n: string): WebGLUniformLocation | null { let x = this.loc.get(n); if (x === undefined) { x = this.gl.getUniformLocation(this.p, n); this.loc.set(n, x); } return x; }
@@ -52,4 +56,6 @@ export function msaaTarget(gl: GL, w: number, h: number, samples: number): { fb:
 }
 export const QUAD_VS = `out vec2 vUv; void main(){ vec2 p=vec2(gl_VertexID==1?3.:-1., gl_VertexID==2?3.:-1.); vUv=p*.5+.5; gl_Position=vec4(p,0,1); }`;
 let emptyVao: WebGLVertexArrayObject | null = null, owner: GL | null = null;
+/** a környezet visszaállítása után a közös üres tömb is újra készül */
+export const quadReset = (): void => { owner = null; };
 export function quad(gl: GL): void { if (owner !== gl) { emptyVao = gl.createVertexArray(); owner = gl; } gl.bindVertexArray(emptyVao); gl.drawArrays(gl.TRIANGLES, 0, 3); }

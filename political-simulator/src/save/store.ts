@@ -1,11 +1,12 @@
 /** Mentések: IndexedDB, ha elérhető; különben a munkamenet memóriája. A világ tömörítve kerül a tárba. */
 import type { World } from '../world/types.ts';
+import { gzip } from './zip.ts';
 export interface SeenShow { id: string; day: number; kind: string; title: string; lines: { who: string; text: string }[] }
 export interface Meta { name: string; created: number; shows: SeenShow[]; notes: { day: number; text: string }[] }
 export interface SaveHead { id: string; branch: string; parent: string | null; name: string; day: number; at: number; auto: boolean; country: string; mode: string; who: string; reason: string; size: number; dataVersion: string }
 interface Rec { head: SaveHead; body: Blob | string }
 const DB = 'gps-mentesek', ST = 'saves';
-const enc = async (s: string): Promise<Blob | string> => { if (typeof CompressionStream === 'undefined') return s; return new Response(new Blob([s]).stream().pipeThrough(new CompressionStream('gzip'))).blob(); };
+const enc = async (s: string): Promise<Blob | string> => { if (typeof CompressionStream === 'undefined') return s; return gzip(new Blob([s])); };
 const dec = async (b: Blob | string): Promise<string> => (typeof b === 'string' ? b : new Response(b.stream().pipeThrough(new DecompressionStream('gzip'))).text());
 export class Store {
   private db: IDBDatabase | null = null; private mem = new Map<string, Rec>(); persistent = false;

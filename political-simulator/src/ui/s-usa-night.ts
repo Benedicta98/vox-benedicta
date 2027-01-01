@@ -194,7 +194,7 @@ const KEY = (s: Show) => (e: KeyboardEvent): void => {
   if (e.ctrlKey || e.metaKey || e.altKey || t.closest('select,input,canvas')) return; if (e.key === 'ArrowRight') { e.preventDefault(); step(s, 1); } else if (e.key === 'ArrowLeft') { e.preventDefault(); step(s, -1); } else if (e.key === ' ' && !t.closest('button,summary')) { e.preventDefault(); toggle(s); }
 };
 function close(s: Show): void {
-  if (cur !== s) return; cur = null; s.a.ui.cover = false; clearTimeout(s.timer); cancelAnimationFrame(s.raf); hideTip(); s.main?.off(); s.spot?.off(); s.root.remove(); removeEventListener('resize', resize); document.getElementById('app')?.removeAttribute('inert'); (s.back as HTMLElement | null)?.focus?.(); s.a.redraw();
+  if (cur !== s) return; cur = null; clearTimeout(s.timer); cancelAnimationFrame(s.raf); hideTip(); s.main?.off(); s.spot?.off(); s.root.remove(); removeEventListener('resize', resize); document.getElementById('app')?.removeAttribute('inert'); (s.back as HTMLElement | null)?.focus?.(); s.a.redraw();
 }
 const resize = (): void => { if (cur) draw(cur); };
 /** Megnyitja egy szövetségi választási nap bemutatóját; `false`, ha arról az évről nincs szimulált választás. */
@@ -202,7 +202,7 @@ export function openNight(a: App, y: number): boolean {
   const w = a.w; if (!w || !V.hasView(w)) return false; const N = nightOf(w, y); if (!N || !N.phases.length) return false; const back = cur?.back ?? document.activeElement; if (cur) close(cur); a.setSpeed(0);
   const root = document.createElement('div'); root.id = 'usnight'; root.tabIndex = -1; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', L('Választási éjszaka', 'Election night')); document.body.append(root); document.getElementById('app')?.setAttribute('inert', '');
   const s: Show = { a, root, N, i: 0, k: N.phases.map(() => 0), order: 'margin', play: !still() && N.phases[0].units.length > 0, speed: 1, sel: -1, tab: 'list', lv: 'st', look: 'now', cmp: N.prev || 2024, timer: 0, raf: 0, fade: 1, main: null, spot: null, spotAt: null, spotS: null, back, units: new Map(), said: '', hm: new Map(), cty: false };
-  cur = s; a.ui.cover = true; lastSpot = ''; root.addEventListener('keydown', KEY(s)); addEventListener('resize', resize); draw(s); root.focus(); queue(s); return true;
+  cur = s; root.dataset.cover = ''; lastSpot = ''; root.addEventListener('keydown', KEY(s)); addEventListener('resize', resize); draw(s); root.focus(); queue(s); return true;
 }
 /** Nyitógomb a megállás dobozába, az eredmények lapjára; `null`, ha az évről nincs szimulált szövetségi választás. */
 export function nightBtn(a: App, y: number | undefined, o: { kind?: 'pri' | 'ghost'; small?: boolean } = {}): Node | null { return y !== undefined && a.w && V.hasView(a.w) && nights(a.w).some((n) => n.y === y) ? btn(L('Választási éjszaka', 'Election night'), () => { openNight(a, y); }, { kind: o.kind ?? 'pri', small: o.small }) : null; }

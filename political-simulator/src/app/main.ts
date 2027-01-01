@@ -46,6 +46,8 @@ async function main(): Promise<void> {
   void app.store.open().then(() => app.refreshSaves());
   stage.labels = globeLabels(app); stage.onHover = (x, y, e) => globeHover(app, x, y, e); stage.onTag = (id) => { if (app.w && !stage.tv) app.go('people', { actor: id, pq: '', fl: '' }); };
   stage.onPick = (x, y) => { if (app.v('st.pick', false)) { const c = globePick(app, x, y); if (c) app.v<(id: string) => void>('st.onpick', () => {})(c); return; } if (!app.w) return; const c = globePick(app, x, y); if (app.v('mapHome', false) && app.v<string>('oevk', '')) { if (app.screen !== 'country') app.go('country'); app.set('tab.country', 'reg'); return; } if (c && app.screen === 'ideo' && app.w.countries[c]?.pol) { app.ui['ideo.sel'] = ''; app.ui['ideo.c'] = c; app.set('tab.ideo', 'sys'); return; } if (c) { if (app.screen !== 'world') app.go('world'); pickCountry(app, c); } };
+  /* ami a színpadot teljesen eltakarja, az alatt a 3D-réteg nem rajzol: teljes panel, síktérképek, és minden elem, amely `data-cover` jelölést visel, amíg takar */
+  stage.hidden = () => app.panel === 'full' || (!stage.tv && (lmap.visible || usmap.visible)) || !!document.querySelector('[data-cover]'); stage.onRestore = () => paintGlobe(app, true);
   const globe = async (): Promise<void> => { if (stage.place !== 'globe') await stage.go('globe', app.w); paintGlobe(app); };
   app.onScreen = () => {
     lmap.show(app.screen === 'local' && !!app.w?.local && !stage.tv); if (lmap.visible) { syncLocalMap(app); const i = app.v('loc.sel', -1); if (i >= 0) lmap.focusRow(i); }
@@ -86,9 +88,9 @@ async function main(): Promise<void> {
   app.onTick = () => { if (stage.place === 'globe') paintGlobe(app); };
   new ResizeObserver(() => { stage.resize(); stage.poke(); lmap.resize(); usmap.resize(); }).observe(box.stage); addEventListener('resize', () => app.redraw());
   addEventListener('keydown', (e) => { if (!app.w || (e.target as Element).closest?.('input,textarea,select,button') || e.ctrlKey || e.metaKey || e.altKey || stage.walking) return; if (e.key === ' ') { e.preventDefault(); if (stage.tv) stage.tv.setPaused(!stage.tv.paused); else app.toggle(); app.redraw(); } else if (/^[1-5]$/.test(e.key) && !stage.tv) app.setSpeed(+e.key); });
-  addEventListener('pointerdown', () => app.snd.unlock(), { once: true }); addEventListener('pagehide', () => { if (app.w) void app.autosave('kilépés'); }); setInterval(() => { app.fps = stage.ema > 0 ? 1000 / stage.ema : 0; }, 1000); setInterval(() => { if (app.w || stage.tv) app.redraw(); }, 1000);
+  addEventListener('pointerdown', () => app.snd.unlock(), { once: true }); addEventListener('pagehide', () => void app.leaving()); document.addEventListener('visibilitychange', () => { if (document.hidden) void app.leaving(); }); setInterval(() => { app.fps = stage.ema > 0 ? 1000 / stage.ema : 0; }, 1000); setInterval(() => { if (app.w || stage.tv) app.redraw(); }, 1000);
   if (stage.quality !== 'off') await stage.start(async (s, k) => { app.boot = { what: s, k }; app.draw(); await new Promise((r) => setTimeout(r, 0)); }); stage.setQuality(app.settings.quality); app.boot = null; if (stage.globe) { stage.globe.goal.dist = 3.4; stage.globe.spin = 2.2; } app.redraw(); requestAnimationFrame(app.frame);
-  installPortraits();
+  installPortraits(); setTimeout(() => stage.warm(), 600);
   if (__USDEV__) (await import('./usdev.ts')).installUsDev(usmap);
   void autoCheck(app);
 }

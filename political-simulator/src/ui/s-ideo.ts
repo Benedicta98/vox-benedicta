@@ -110,7 +110,7 @@ function mapView(a: App, inl: boolean): V {
   const legend = h('div', { class: 'ilg' }, lg(h('i', { class: 'ik' }), 'a kör területe: támogatottság', 'a'), trails ? lg(h('svg', { class: 'ns', viewBox: '0 0 30 10', width: 30, height: 10, 'aria-hidden': 'true' }, h('path', { d: 'M4 5H29', class: 'e', 'stroke-width': 1.6 }), h('circle', { cx: 4, cy: 5, r: 3, class: 'k0' })), 'út a kezdőnap óta (karika: kiindulás)', 'b') : null,
     ps.some((p) => !p.ideo.s.includes('d')) ? lg(h('i', { class: 'ik est' }), 'szaggatott szegély: becsült kiinduló profil', 'c') : null, ps.some((p) => p.inGov) ? lg(h('i', { class: 'ik gov' }), 'külső gyűrű: kormánypárt', 'd') : null, inside ? lg(h('svg', { class: 'ns', viewBox: '0 0 14 14', width: 14, height: 14, 'aria-hidden': 'true' }, h('path', { d: 'M0 7h14M7 0v14', class: 'cm' })), cenName, 'e') : null);
   if (inl) return h('div', { class: 'imapw', key: 'imapw' }, h('div', { class: 'imap inl', key: 'imap', style: `height:${H}px`, role: 'group', 'aria-label': `Ideológiai térkép: ${hu(c)} (szimuláció)` }, svg, bubbles, labels, none), legend);
-  return h('div', { class: 'imap', key: 'imap' }, svg, bubbles, labels, none,
+  return h('div', { class: 'imap', key: 'imap', 'data-cover': '' }, svg, bubbles, labels, none,
     h('div', { class: 'hr', key: 'hr' }, iconBtn('search', fit ? 'Teljes skála (0–100)' : 'Nagyítás a pártokra', () => a.set('ideo.fit', !fit), fit)),
     h('div', { class: 'hl', key: 'hl' }, h('div', { class: 'box' }, h('b', null, `Ideológiai térkép: ${hu(c)}`, h('span', { class: 'orig fict nsim' }, 'szimuláció')), h('small', null, `${fmtDate(w.day)} · ${ps.length} párt · a tengelyek 0–100 közötti modellskálák`), legend)));
 }
